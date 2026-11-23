@@ -2,12 +2,27 @@
 
 Master's thesis project: *Система комп'ютерного зору для контролю зміщення дроту в процесі намотування котушок*.
 
+<p align="center">
+  <img src="docs/media/coilcv_demo.gif" width="760" alt="coilcv tracking the wire on a real recording: the wire stalls while the guide nozzle moves on">
+</p>
+<p align="center"><sub>Real recording, 4K phone at 15 cm (2 px per wire). coilcv tracks the wire contact point (o) and the guide nozzle (x) in every frame. At t = 31 s the wire stops following the guide: a <b>displacement defect</b>. The same defect appears at the same slot position in all three recordings.</sub></p>
+
+**Author:** Solomiia Serant · **Supervisor:** Yuryi Homa · Lviv Polytechnic National University, 2026
+
+**Project page:** *coming soon* · **Thesis:** *in preparation* · **Data guide:** [results/day01/DATA_GUIDE.md](results/day01/DATA_GUIDE.md)
+
 Point a camera at your coil winding machine, record a few runs, fill in one table, and get a report that says:
 
 * what your camera setup can measure: pixel scale *k*, pixels per wire, frames per revolution, measurement uncertainty;
 * where the wire was **displaced** during winding (lag behind the guide nozzle, stalls, non-linear traverse), and whether the same defect repeats across runs (systematic);
 * whether the measured process matches your log (spindle rpm, layers, turns per layer);
 * **what to change in the setup**: magnification or distance, fps, view, lighting, background.
+
+## Architecture
+
+![coilcv system architecture](docs/figures/fig0_architecture_en.png)
+
+The camera films the free wire span between the guide nozzle and the coil. coilcv reads the video and the setup table (machine program, wire, slot, ROI), and measures the wire, the process and the setup quality. It then writes a report that says what to change. The physical setup is in [Fig. 1](docs/figures/fig1_physical_setup_en.png). The program, level by level, is in [Fig. 2](docs/figures/fig2_program_levels_en.png).
 
 ## Quick start (1 minute)
 
@@ -74,6 +89,9 @@ The demo uses a synthetic winding video (`examples/demo/videos/synthetic_stall.m
 | Synthetic winding videos and profiles with ground truth | `src/synthetic/` | — |
 
 Equation-to-code map: [docs/thesis_equation_map.md](docs/thesis_equation_map.md).
+How the code is organised, level by level: [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md).
+
+![Program levels](docs/figures/fig2_program_levels_en.png)
 
 ### Validation on synthetic data
 

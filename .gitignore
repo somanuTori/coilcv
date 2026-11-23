@@ -7,10 +7,12 @@ data/processed/
 *.mp4
 *.HEIC
 !examples/demo/videos/*.mp4
+!docs/media/*.mp4
 # Generated outputs (results/day01 is the curated copy of the author's results)
 outputs/
 results/*
 !results/day01/
+!results/synthetic/
 # full per-frame tracks stay local; the repo has track_simplified_*.csv (see results/day01/DATA_GUIDE.md)
 results/day01/**/wire_track_*.csv
 # private lab log; the public, simplified copy is data/public/lab_test_log_day01.csv
@@ -26,3 +28,6 @@ __pycache__/
 # generated upload pack for Claude chat (scripts/make_thesis_pack.py)
 thesis_pack/
 thesis_pack.zip
+# local editor/agent config
+.claude/
+web_data/

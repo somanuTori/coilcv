@@ -113,3 +113,4 @@ Source: `report.md`, `summary.csv`, `defects_across_videos.csv`, `process_check_
   * `gap_stages_*.png`: stages of the gap method on a real frame;
   * `wire_event_31s_*`: close-up of the systematic defect in T02_003.
 * `report_day01.md`: the full generated report.
+* `figures/fig1_physical_setup_uk.png`, `fig2_program_levels_uk.png`, `fig3_real_walkthrough_uk.png`: explanatory figures for the method chapter. Fig. 1 is the physical setup and the measured quantities. Fig. 2 is the program split into measurement levels 0-7 for both channels. Fig. 3 is every stage of the tracker on T02_003. English versions are in the repository, `docs/figures/*_en.png`.

@@ -14,14 +14,15 @@ OUT = ROOT / "thesis_pack"
 FILES = {
     "00_START_HERE.md": ["docs/thesis_brief.md"],
     "report_day01.md": ["results/day01/report.md"],
-    "docs": ["docs/thesis_equation_map.md", "results/day01/DATA_GUIDE.md", "README.md"],
+    "docs": ["docs/thesis_equation_map.md", "results/day01/DATA_GUIDE.md", "README.md", "docs/CODE_WALKTHROUGH.md"],
     "tables": ["results/day01/summary.csv", "results/day01/defects_across_videos.csv",
                "results/day01/*/process_check_*.csv", "results/day01/*/system_params_*.csv",
                "results/day01/*/wire_events_*.csv", "outputs/tables/system_params.csv",
                "outputs/tables/k_selection.csv", "outputs/synthetic/tracker_sweep.csv",
                "outputs/synthetic/profile_sweep.csv", "data/public/lab_test_log_day01.csv"],
     "figures": ["results/day01/*/wire_track_*.png", "results/day01/*/wire_overlay_*.jpg",
-                "outputs/synthetic/*.png", "outputs/figures/gap_stages_*.png", "outputs/figures/wire_event_*"],
+                "outputs/synthetic/*.png", "outputs/figures/gap_stages_*.png", "outputs/figures/wire_event_*",
+                "docs/figures/fig*_uk.png"],
 }
 
 

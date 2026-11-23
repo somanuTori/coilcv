@@ -89,6 +89,131 @@ def k_sweep(d_wire_mm: float = 0.20, sigma_c_px: float = 0.5, frame_px: int = 38
                      "design": "yes" if k == K_DESIGN else ("in range" if K_RANGE[0] <= k <= K_RANGE[1] else "")})
     return pd.DataFrame(rows)
 
+
+# ---------------------------------------------------------------------------------------------
+# Camera model for the setup planner (coilcv-site Lab). Not a thesis equation: it predicts the
+# pixel scale k of eq. (48) from the camera instead of measuring it from a calibration object.
+#   thin lens:  m = f / (d - f),   k = p / m = p (d - f) / f      (p = effective pixel pitch,
+#   d = object distance from the lens, f = focal length; for d >> f this is the pinhole k = p d / f)
+#   field of view along the slot:  FOV = k * W   (W = image width in px along the slot)
+# The phone preset is CALIBRATED from our recordings (k_ref at d_ref, scaled ~ d), because its
+# nominal optics predict k about 2.3x smaller than measured (open question, see results review).
+# ---------------------------------------------------------------------------------------------
+SLOT_FOV_MARGIN = 1.2      # the field of view must cover the slot plus 20 %
+
+
+@dataclass(frozen=True)
+class VideoMode:
+    label: str
+    width_px: int          # along the slot
+    height_px: int
+    fps: float
+    pixel_um: float        # effective pixel pitch on the sensor in this mode (after binning/scaling)
+
+
+@dataclass(frozen=True)
+class Lens:
+    label: str
+    focal_mm: float | None
+    min_focus_mm: float | None = None
+    k_ref_mm_per_px: float | None = None   # calibrated k at d_ref_mm for a 3840 px wide image
+    d_ref_mm: float | None = None
+    note: str = ""
+
+
+@dataclass(frozen=True)
+class Camera:
+    id: str
+    name: str
+    sensor: str
+    modes: tuple[VideoMode, ...]
+    lenses: tuple[Lens, ...]
+    source: str
+    nominal: bool = True
+
+
+CAMERAS: tuple[Camera, ...] = (
+    Camera("iphone15", "iPhone 15 (our recordings)", "48 MP main, 1/1.56 in",
+           (VideoMode("4K 60 fps", 3840, 2160, 60, 2.1), VideoMode("4K 30 fps", 3840, 2160, 30, 2.1),
+            VideoMode("1080p 240 fps", 1920, 1080, 240, 4.2)),
+           (Lens("1x main", 6.0, 150, 0.115, 150, "k_ref = mean of T06, T07 (0.114, 0.116 mm/px at 15 cm)"),
+            Lens("2x crop", 12.0, 150, 0.0977, 150, "k_ref = T02 (0.0977 mm/px at 15 cm), cropped clip; to recheck")),
+           "k calibrated on day-1 recordings; nominal optics (f, pixel) from public specs, not verified", False),
+    Camera("pi_hq", "Raspberry Pi HQ Camera", "Sony IMX477, 4056x3040, 1.55 um",
+           (VideoMode("2028x1520 40 fps (2x2 binned)", 2028, 1520, 40, 3.1),
+            VideoMode("2028x1080 50 fps (2x2 binned)", 2028, 1080, 50, 3.1),
+            VideoMode("1332x990 120 fps (binned, cropped)", 1332, 990, 120, 3.1)),
+           (Lens("16 mm C-mount", 16.0, 200, note="closer than ~20 cm needs an extension tube"),
+            Lens("25 mm C-mount", 25.0, 200, note="closer than ~20 cm needs an extension tube")),
+           "nominal datasheet values (Raspberry Pi HQ Camera product brief)"),
+    Camera("pi_cam3", "Raspberry Pi Camera Module 3", "Sony IMX708, 4608x2592, 1.4 um",
+           (VideoMode("2304x1296 56 fps (2x2 binned)", 2304, 1296, 56, 2.8),
+            VideoMode("1536x864 120 fps (binned, cropped)", 1536, 864, 120, 2.8),
+            VideoMode("4608x2592 14 fps (full)", 4608, 2592, 14, 1.4)),
+           (Lens("4.74 mm fixed (autofocus)", 4.74, 100),),
+           "nominal datasheet values (Raspberry Pi Camera Module 3 product brief)"),
+    Camera("mv5mp", "5 MP machine-vision camera", "Sony IMX264 class, 2448x2048, 3.45 um",
+           (VideoMode("2448x2048 35 fps (USB3)", 2448, 2048, 35, 3.45),
+            VideoMode("2448x1024 70 fps (ROI)", 2448, 1024, 70, 3.45)),
+           (Lens("25 mm C-mount", 25.0, 100, note="with a 5-10 mm extension ring for close focus"),
+            Lens("35 mm C-mount", 35.0, 150)),
+           "nominal values of a typical USB3 IMX264 camera; check the actual model's datasheet"),
+)
+
+
+def camera_by_id(cam_id: str) -> Camera:
+    for c in CAMERAS:
+        if c.id == cam_id:
+            return c
+    raise KeyError(cam_id)
+
+
+def k_thin_lens(pixel_um: float, focal_mm: float, distance_mm: float) -> float:
+    """k = p (d - f) / f  [mm/px];  -> pinhole p d / f for d >> f."""
+    if distance_mm <= focal_mm:
+        raise ValueError("object distance must be larger than the focal length")
+    return pixel_um * 1e-3 * (distance_mm - focal_mm) / focal_mm
+
+
+def k_for(cam: Camera, mode: VideoMode, lens: Lens, distance_mm: float) -> tuple[float, str]:
+    """Pixel scale for a camera/mode/lens at a distance; calibrated if the lens has k_ref."""
+    if lens.k_ref_mm_per_px is not None:
+        return lens.k_ref_mm_per_px * (distance_mm / lens.d_ref_mm) * (3840 / mode.width_px), "calibrated"
+    return k_thin_lens(mode.pixel_um, lens.focal_mm, distance_mm), "nominal (thin lens)"
+
+
+def plan_setup(cam_id: str, mode_i: int, lens_i: int, distance_mm: float, d_wire_mm: float = 0.2,
+               rpm: float = 300, slot_mm: float = 11.1, sigma_c_px: float = 0.5,
+               min_px_track: float = 2.0, min_px_gap: float = N_D_MIN, min_frames_rev: float = 3.0) -> dict:
+    """Everything the planner shows for one setup. k -> eq. (48)-(67) via evaluate()."""
+    cam = camera_by_id(cam_id)
+    mode, lens = cam.modes[mode_i], cam.lenses[lens_i]
+    k, how = k_for(cam, mode, lens, distance_mm)
+    fov = k * mode.width_px
+    ev = evaluate(Inputs("plan", L_mm=fov, P_px=mode.width_px, d_wire_mm=d_wire_mm,
+                         sigma_c_px=sigma_c_px, fps=mode.fps, rpm=rpm, frames_per_rev_req=min_frames_rev))
+    n_d = ev["N_D_px_per_wire (52)"]
+    fpr = ev["N_frame_per_rev (62)"]
+    return {
+        "k_mm_per_px": k, "k_source": how,
+        "k_nominal_mm_per_px": k_thin_lens(mode.pixel_um, lens.focal_mm, distance_mm) if lens.focal_mm else None,
+        "fov_mm": fov, "fov_h_mm": k * mode.height_px,
+        "slot_fits": fov >= SLOT_FOV_MARGIN * slot_mm, "slot_px": slot_mm / k,
+        "N_D_px_per_wire": n_d, "sigma_S_mm": ev["sigma_S_mm (56)"], "G_max_min_mm": ev["G_max_min_mm (60)"],
+        "frames_per_rev": fpr, "n_max_rpm": ev[f"n_max_rpm, {min_frames_rev:g} frames/rev (66)"],
+        "tracker_ok": n_d >= min_px_track, "gap_ok": n_d >= min_px_gap, "speed_ok": fpr >= min_frames_rev,
+        "focus_ok": lens.min_focus_mm is None or distance_mm >= lens.min_focus_mm,
+        "distance_for_gap_mm": distance_for_k(cam, mode, lens, d_wire_mm / min_px_gap),
+    }
+
+
+def distance_for_k(cam: Camera, mode: VideoMode, lens: Lens, k_target: float) -> float:
+    """Inverse of k_for: the distance that gives k_target."""
+    if lens.k_ref_mm_per_px is not None:
+        return k_target / (lens.k_ref_mm_per_px * (3840 / mode.width_px)) * lens.d_ref_mm
+    return lens.focal_mm * (1 + k_target / (mode.pixel_um * 1e-3))
+
+
 # Measured on D01_T02_15cm_003 (see docs/thesis_equation_map.md for the origin of each value):
 #   P = slot width 113.7 px (wire_tracker.py), L = 55.5 turns/layer x 0.2 mm = 11.1 mm (ASSUMED: tight layer),
 #   sigma_c = 0.13 px  (std of the wire x while the wire stands still, 0.5-6.5 s),
