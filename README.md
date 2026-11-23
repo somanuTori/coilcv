@@ -9,7 +9,7 @@ Master's thesis project: *Система комп'ютерного зору дл
 
 **Author:** Solomiia Serant · **Supervisor:** Yuryi Homa · Lviv Polytechnic National University, 2026
 
-**Project page:** *coming soon* · **Thesis:** *in preparation* · **Data guide:** [results/day01/DATA_GUIDE.md](results/day01/DATA_GUIDE.md)
+**Project page:** [somanutori.github.io/coilcv-site](https://somanutori.github.io/coilcv-site/) · **Setup planner:** [Coil Winder Lab](https://somanutori.github.io/coilcv-site/lab/) · **Thesis:** *in preparation* · **Data guide:** [results/day01/DATA_GUIDE.md](results/day01/DATA_GUIDE.md)
 
 Point a camera at your coil winding machine, record a few runs, fill in one table, and get a report that says:
 
