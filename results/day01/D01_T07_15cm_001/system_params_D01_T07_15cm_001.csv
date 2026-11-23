@@ -1,0 +1,17 @@
+﻿,value
+k_mm_per_px (48),0.11590051399727845
+dL_1px_mm (50),0.11590051399727845
+dL_0.25px_mm (51),0.028975128499319613
+N_D_px_per_wire (52),1.7256178864288416
+N_D >= 8..10 ? (sec. 8.2),NO
+sigma_s_px (55),36.91131438642889
+sigma_S_mm (56),4.278040309702247
+delta_% (59),2139.020154851123
+G_max_min_mm (60),12.83412092910674
+N_frame_per_rev (62),24.0
+N_frame_per_rev >= 1 ? (63),yes
+"n_max_rpm, 1 frame/rev (64)",3600.0
+"n_max_rpm, 3 frames/rev (66)",1200.0
+"k_max for N_D=10, mm/px (49b)",0.02
+k within design range 0.015-0.025 ?,NO
+"magnification needed for N_D=10, x",5.795025699863922

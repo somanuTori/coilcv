@@ -1,0 +1,12 @@
+﻿event,t_start_s,t_end_s,duration_s,layer,pos_norm,max_lin_resid_px,min_speed_px_s,max_speed_px_s,max_lag_dev_px,flags,in_winding_layer,class
+1,4.86,6.26,1.42,1,0.959,38.38,-81.0,72.3,5.5,jump+residual+linear+speed+lag,True,flange_turnaround
+2,6.66,6.66,0.02,1,0.907,0.35,-7.2,-7.2,0.9,speed,True,minor
+3,10.71,10.79,0.1,1,0.703,0.43,-7.3,-1.7,0.7,speed,True,minor
+4,24.88,27.0,2.14,2,0.413,,,,,jump+residual,False,tracking_artifact
+5,28.76,29.03,0.28,4,0.065,0.98,1.9,4.6,4.9,speed+lag,True,minor
+6,29.68,29.68,0.02,4,0.112,0.06,6.5,6.5,2.1,speed,True,minor
+7,30.18,30.18,0.02,4,0.131,0.44,4.6,4.6,4.6,lag,True,minor
+8,35.77,36.47,0.72,4,0.415,0.59,2.1,7.3,1.7,speed,True,minor
+9,43.31,43.46,0.17,4,0.764,1.01,6.6,6.9,2.8,speed,True,minor
+10,45.45,49.19,3.75,4,0.872,11.81,-3.4,14.0,17.2,linear+speed+lag,True,displacement_defect
+11,58.91,59.21,0.32,7,0.365,,,,,jump+residual,False,tracking_artifact

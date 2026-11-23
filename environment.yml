@@ -1,0 +1,16 @@
+name: coil-winding-vision
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - opencv
+  - scipy
+  - matplotlib
+  - scikit-image
+  - scikit-learn
+  - pyyaml
+  - tqdm
+  - openpyxl
+  - jupyterlab

@@ -1,0 +1,11 @@
+task_id,phase,task,input,output,status,priority,notes
+T001,Data structure,Create project folder structure,plan,project scaffold,done,high,created in this package
+T002,Documentation,Save implementation plan,previous response,docs/implementation_plan.md,done,high,reference for next steps
+T003,Metadata,Place raw test table into data/metadata,user file,test_log_raw.xlsx/csv,pending,high,user action
+T004,Videos,Place raw videos into data/raw_videos,user videos,organized video folders,pending,high,user action
+T005,Metadata,Standardize test log,test_log_raw,test_log_standardized.csv,ready,high,script exists
+T006,Inventory,Scan all videos,raw_videos,video_inventory.csv,ready,high,script exists
+T007,Linking,Link metadata and inventory,standardized log + inventory,test_log_linked.csv,ready,high,script exists
+T008,Frames,Extract keyframes,linked metadata,selected_keyframes,ready,high,script exists
+T009,Manual QA,Mark videos good/usable/bad,keyframes,updated metadata,pending,medium,manual review
+T010,ROI,Select ROI for best videos,keyframes,roi_annotations.csv,next,medium,script placeholder exists

@@ -1,0 +1,47 @@
+{
+  "config": {
+    "d_wire_mm": 0.2,
+    "turns_per_layer": 30,
+    "layers": 2,
+    "rpm": 300,
+    "settle_s": 0.6,
+    "lag_mm": 0.25,
+    "wobble_mm": 0.01,
+    "stalls": [
+      [
+        6.0,
+        1.2
+      ]
+    ],
+    "gaps": [],
+    "tau_s": 0.15,
+    "k_mm_per_px": 0.05,
+    "fps": 60,
+    "blur_px": 0.8,
+    "noise": 3.0,
+    "glare": 0.6,
+    "jpeg_like": true,
+    "seed": 0
+  },
+  "layout": {
+    "W": 340,
+    "H": 300,
+    "slot_x0": 110,
+    "coil_top": 20,
+    "coil_bot": 180,
+    "tip_y": 220,
+    "flange_w": 80
+  },
+  "tracker": {
+    "band_y": [
+      184,
+      202
+    ],
+    "nozzle_band_y": [
+      248,
+      268
+    ],
+    "slot_x0_px": 110,
+    "slot_px": 120.0
+  }
+}

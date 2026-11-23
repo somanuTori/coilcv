@@ -1,0 +1,6 @@
+default_roi:
+  x: null
+  y: null
+  w: null
+  h: null
+roi_policy: "one ROI per video_id; store final ROI in data/annotations/roi_annotations.csv"

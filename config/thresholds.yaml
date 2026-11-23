@@ -1,0 +1,18 @@
+minimum_wire_pixels: 8
+max_tracking_fail_rate: 0.10
+quality_labels:
+  - good
+  - usable
+  - bad
+glare_levels:
+  - low
+  - medium
+  - high
+blur_levels:
+  - low
+  - medium
+  - high
+contrast_levels:
+  - low
+  - medium
+  - high

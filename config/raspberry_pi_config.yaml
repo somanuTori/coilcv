@@ -1,0 +1,6 @@
+realtime_mode: false
+camera_backend: "picamera2_or_usb"
+target_fps: 30
+use_fixed_roi: true
+send_control_signal: false
+control_interface: "not_configured"

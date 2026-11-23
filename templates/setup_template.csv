@@ -1,0 +1,2 @@
+video_file,video_id,camera,resolution,fps,distance_cm,zoom,angle_deg,lighting,background,view,wire_diameter_mm,slot_width_mm,spindle_rpm,turns_per_layer,layers,band_y,band_x,nozzle_band_y,notes
+run1.mp4,run1,phone 4K,3840x2160,60,15,2,90,ceiling lamp,none,front,0.2,11.1,300,55.5,2,,,,"band_y/band_x/nozzle_band_y: run `python coilcv.py roi --video <folder>/run1.mp4 --setup <this file>`"

@@ -1,0 +1,18 @@
+camera_device: "iPhone 15"
+default_resolution: "4K"
+default_fps: 60
+focus_locked_required: true
+exposure_locked_required: true
+recommended_distance_cm: null
+recommended_angle_deg: null
+zoom: "1x"
+# DECIDED 2026-11-20 (thesis 8.1.1, eq. 49-49b): design pixel scale.
+# k <= d_D / N_D,min = 0.2 / 10 = 0.02 mm/px.
+scale_k_mm_per_px: 0.02
+scale_k_range_mm_per_px: [0.015, 0.025]
+min_pixels_per_wire: 10
+wire_diameter_mm: 0.2
+# Practical setup check: the ~11 mm coil slot must span ~550 px in the frame.
+slot_width_mm: 11.1
+slot_width_target_px: 555
+notes: "Day-1 videos: slot 114 px -> k ~ 0.098 mm/px; needs ~5x magnification."

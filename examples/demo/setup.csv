@@ -1,0 +1,2 @@
+video_file,video_id,camera,resolution,fps,distance_cm,zoom,angle_deg,lighting,wire_diameter_mm,slot_width_mm,spindle_rpm,turns_per_layer,layers,band_y,nozzle_band_y,band_x,notes,view
+synthetic_stall.mp4,synthetic_stall,synthetic,340x300,60,,,90,synthetic glare=0.6,0.2,6.0,300,30,2,184 202,248 268,,synthetic: wire stall at t=6.0 s for 1.2 s (ground truth in ../ground_truth),front

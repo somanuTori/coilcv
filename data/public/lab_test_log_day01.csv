@@ -1,0 +1,13 @@
+video_id,test_type,camera,resolution,fps,distance_cm,angle_deg,zoom,lighting,view,wire_diameter_mm,slot_width_mm,spindle_rpm,turns_total,turns_per_layer,layers_programmed,counter_torque,settle_time_s,loose_end_rots,visual_quality,analysed,notes
+D01_image_001,static_image,iPhone 15,,0.0,10,90,4,"ceiling lamp, perpendicular",front,0.2,,,,,,,,,bad,no,"blurred, not used"
+D01_video_001,baseline_video,iPhone 15,4K,60.0,10,90,2,"ceiling lamp, perpendicular",front,0.2,,,,,,,,,bad,no,"blurred, not used"
+D01_T02_15cm_001,distance_test,iPhone 15,4K,60.0,15,90,2,"ceiling lamp, perpendicular",front,0.2,11.1,300.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,no,source 4K video of the three T02 crops
+D01_T02_15cm_002,distance_test,iPhone 15,4K,60.0,15,90,2,"ceiling lamp, perpendicular",front,0.2,11.1,300.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,no,"same recording as T02_001 (one video, three crops); log said 150, corrected to 300"
+D01_T02_15cm_003,distance_test,iPhone 15,4K,60.0,15,90,2,"ceiling lamp, perpendicular",front,0.2,11.1,300.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,yes,"same recording as T02_001 (one video, three crops); log said 150, corrected to 300"
+D01_T03_15cm_001,distance_test,iPhone 15,4K,60.0,15,90,0,"ceiling lamp, perpendicular",front,0.2,11.1,150.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,no,not analysed yet (ROI not set)
+D01_T04_15cm_001,distance_test,iPhone 15,4K,60.0,15,90,0,side daylight (window),front,0.2,11.1,150.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,no,video file missing
+D01_T05_20cm_001,distance_test,iPhone 15,4K,60.0,20,90,0,side daylight (window),front,0.2,11.1,150.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,no,video file missing
+D01_T05_20cm_002,distance_test,iPhone 15,4K,60.0,20,90,0,side daylight (window),front,0.2,11.1,150.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,no,video file missing
+D01_T06_15cm_001,angle_light_test,iPhone 15,4K,60.0,15,75,0,side daylight (window),front,0.2,11.1,150.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,yes,
+D01_T07_15cm_001,angle_light_test,iPhone 15,4K,60.0,15,75,0,"side microscope lamps, parallel to winding + side daylight",front,0.2,11.1,150.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,yes,
+D01_T08_15cm_001,zoom_light_test,iPhone 15,4K,60.0,15,90,1,"side microscope lamps, parallel to winding + side daylight",front,0.2,11.1,150.0,111.0,55.5,3.0,40.0,0.2,2.0,usable,no,video file missing

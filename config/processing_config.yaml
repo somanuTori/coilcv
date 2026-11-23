@@ -1,0 +1,6 @@
+keyframes_per_video: 7
+convert_to_grayscale: true
+blur_metric: "variance_of_laplacian"
+profile_axis: "x"
+profile_method: "mean_intensity"
+tracking_method: "intensity_projection_subpixel_gaussian"

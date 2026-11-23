@@ -1,0 +1,28 @@
+# Raw lab data and large media (keep only the small demo clips in examples/demo/videos)
+data/raw_videos/
+data/frames/
+data/processed/
+*.mov
+*.MOV
+*.mp4
+*.HEIC
+!examples/demo/videos/*.mp4
+# Generated outputs (results/day01 is the curated copy of the author's results)
+outputs/
+results/*
+!results/day01/
+# full per-frame tracks stay local; the repo has track_simplified_*.csv (see results/day01/DATA_GUIDE.md)
+results/day01/**/wire_track_*.csv
+# private lab log; the public, simplified copy is data/public/lab_test_log_day01.csv
+data/metadata/
+*.xlsx
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+~$*.xlsx
+# generated upload pack for Claude chat (scripts/make_thesis_pack.py)
+thesis_pack/
+thesis_pack.zip

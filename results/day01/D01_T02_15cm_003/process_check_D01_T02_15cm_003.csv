@@ -1,0 +1,10 @@
+﻿quantity,video,log,method,diff_%
+"spindle speed, rpm",300.0,300.0,wobble spectrum (search ±40% around log value),0.0
+"spindle speed, rpm (blind search)",165.78947368421052,300.0,wobble spectrum 0.5-15 Hz,-44.73684210526316
+"spindle speed, rpm (from traverse)",311.2041087815317,300.0,v[px/s] x (slot_mm/slot_px) / d_D x 60,3.7347029271772385
+winding layers,2.0,2.0,full traverses flange to flange,0.0
+"traverse speed, px/s",10.622730218198175,,straight-line fit per layer,
+"pitch, px/turn",2.124546043639635,,v / f_rev,
+turns per layer,53.501864307609324,55.5,slot width / pitch,-3.6002444907940108
+"k from pitch, mm/px",0.09413775738057102,,d_D / pitch (tight winding),
+"slot width, mm",10.700372861521865,11.1,slot px x k_pitch,-3.6002444907940045
