@@ -138,7 +138,7 @@ CAMERAS: tuple[Camera, ...] = (
             VideoMode("1080p 240 fps", 1920, 1080, 240, 4.2)),
            (Lens("1x main", 6.0, 150, 0.115, 150, "k_ref = mean of T06, T07 (0.114, 0.116 mm/px at 15 cm)"),
             Lens("2x crop", 12.0, 150, 0.0977, 150, "k_ref = T02 (0.0977 mm/px at 15 cm), cropped clip; to recheck")),
-           "k calibrated on day-1 recordings; nominal optics (f, pixel) from public specs, not verified", False),
+           "k calibrated on the lab recordings; nominal optics (f, pixel) from public specs, not verified", False),
     Camera("pi_hq", "Raspberry Pi HQ Camera", "Sony IMX477, 4056x3040, 1.55 um",
            (VideoMode("2028x1520 40 fps (2x2 binned)", 2028, 1520, 40, 3.1),
             VideoMode("2028x1080 50 fps (2x2 binned)", 2028, 1080, 50, 3.1),
@@ -214,11 +214,11 @@ def distance_for_k(cam: Camera, mode: VideoMode, lens: Lens, k_target: float) ->
     return lens.focal_mm * (1 + k_target / (mode.pixel_um * 1e-3))
 
 
-# Measured on D01_T02_15cm_003 (see docs/thesis_equation_map.md for the origin of each value):
+# Measured on T02_15cm_003 (see docs/thesis_equation_map.md for the origin of each value):
 #   P = slot width 113.7 px (wire_tracker.py), L = 55.5 turns/layer x 0.2 mm = 11.1 mm (ASSUMED: tight layer),
 #   sigma_c = 0.13 px  (std of the wire x while the wire stands still, 0.5-6.5 s),
 #   rpm = 10.9 px/s traverse / 2.05 px per turn * 60 = 318 rpm.
-MEASURED = Inputs("measured D01_T02_15cm_003", L_mm=11.1, P_px=113.7, d_wire_mm=0.20, sigma_c_px=0.13,
+MEASURED = Inputs("measured T02_15cm_003", L_mm=11.1, P_px=113.7, d_wire_mm=0.20, sigma_c_px=0.13,
                   fps=59.94, rpm=318)
 
 

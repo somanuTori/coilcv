@@ -11,7 +11,7 @@ Pipeline (5):  Video -> ROI -> Preprocessing -> Contour Detection -> Center Extr
 
 Usage (one frame of a video):
     python src/vision/gap_detection.py --video "data/raw_videos/.../IMG_9531 3.mov" --frame 2300 \
-        --roi 150 90 120 120 --k 0.0976 --d-wire 0.2 --g-max 0.042 --video-id D01_T02_15cm_003
+        --roi 150 90 120 120 --k 0.0976 --d-wire 0.2 --g-max 0.042 --video-id T02_15cm_003
 
 Usage (an image):
     python src/vision/gap_detection.py --image some_frame.png --roi x0 y0 w h --k 0.02 --d-wire 0.2

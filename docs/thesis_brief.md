@@ -17,11 +17,11 @@
 
 * Machine program: 111 turns, 55.5 turns per layer (2 full layers), 150 or 300 rpm, counterTorque 40, settleTime 0.2, looseEndRots 2.
 * Wire: d_D = 0.2 mm. Slot width: 11.1 mm.
-* Camera: iPhone 15, 4K, 60 fps, about 15 cm, front view. Lighting: ceiling lamp, side daylight, or microscope lamps (table `lab_test_log_day01.csv`).
+* Camera: iPhone 15, 4K, 60 fps, about 15 cm, front view. Lighting: ceiling lamp, side daylight, or microscope lamps (table `lab_test_log.csv`).
 * Analysed videos:
-  * D01_T02_15cm_003: 300 rpm, crop with the nozzle;
-  * D01_T06_15cm_001: 150 rpm, 75°, side daylight;
-  * D01_T07_15cm_001: 150 rpm, 75°, microscope lamps.
+  * T02_15cm_003: 300 rpm, crop with the nozzle;
+  * T06_15cm_001: 150 rpm, 75°, side daylight;
+  * T07_15cm_001: 150 rpm, 75°, microscope lamps.
 * Of 12 planned tests, 6 have usable videos. 3 of those are analysed in full. T04, T05 and T08 have no video files.
 
 ## 3. Design decision: pixel scale
@@ -61,7 +61,7 @@ Simulator: `src/synthetic/winding_sim.py`. It renders a front-view video with gu
 * Systematic bias: small gaps are overestimated by about +0.01 mm, large gaps underestimated (0.20 → 0.14–0.17 mm). The cause is the plateau median of the wide gap's valley point (text after eq. 31).
 * Conclusion: **N_D ≥ 10 is necessary**, which confirms eq. (52)–(53) quantitatively.
 
-## 5. Results on real recordings (Day 1)
+## 5. Results on real recordings (experimental stage)
 
 Source: `report.md`, `summary.csv`, `defects_across_videos.csv`, `process_check_*.csv`.
 
@@ -105,12 +105,12 @@ Source: `report.md`, `summary.csv`, `defects_across_videos.csv`, `process_check_
   * `thesis_equation_map.md`: equation → function map, implementation choices, decisions; in Ukrainian;
   * `DATA_GUIDE.md`: meaning of every results file and column;
   * `README.md`: how the tool is used.
-* `tables/`: `summary.csv`, `defects_across_videos.csv`, `process_check_*.csv`, `system_params*.csv`, `k_selection.csv`, `tracker_sweep.csv`, `profile_sweep.csv`, `lab_test_log_day01.csv`.
+* `tables/`: `summary.csv`, `defects_across_videos.csv`, `process_check_*.csv`, `system_params*.csv`, `k_selection.csv`, `tracker_sweep.csv`, `profile_sweep.csv`, `lab_test_log.csv`.
 * `figures/`:
   * `wire_track_*.png`: track plots (wire, nozzle, lag, events);
   * `wire_overlay_*.jpg`: sample frames with detections;
   * `tracker_sweep.png`, `profile_sweep.png`: synthetic validation;
   * `gap_stages_*.png`: stages of the gap method on a real frame;
   * `wire_event_31s_*`: close-up of the systematic defect in T02_003.
-* `report_day01.md`: the full generated report.
+* `report_experiments.md`: the full generated report.
 * `figures/fig1_physical_setup_uk.png`, `fig2_program_levels_uk.png`, `fig3_real_walkthrough_uk.png`: explanatory figures for the method chapter. Fig. 1 is the physical setup and the measured quantities. Fig. 2 is the program split into measurement levels 0-7 for both channels. Fig. 3 is every stage of the tracker on T02_003. English versions are in the repository, `docs/figures/*_en.png`.

@@ -1,7 +1,7 @@
 """Interactive ROI selector for a keyframe.
 
 Usage:
-    python src/vision/roi_selector.py --image data/frames/selected_keyframes/CW_D01_T01_001/frame_000000.jpg --video-id CW_D01_T01_001 --output data/annotations/roi_annotations.csv
+    python src/vision/roi_selector.py --image data/frames/selected_keyframes/CW_T01_001/frame_000000.jpg --video-id CW_T01_001 --output data/annotations/roi_annotations.csv
 """
 from __future__ import annotations
 

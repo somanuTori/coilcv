@@ -10,7 +10,7 @@
 
 ## Як почати
 
-1. Покладіть сирі відео у `data/raw_videos/day01_camera_setup/` або `data/raw_videos/day02_motor_speed/`.
+1. Покладіть сирі відео у `data/raw_videos/experiments/`.
 2. Покладіть вашу початкову таблицю тестів у `data/metadata/test_log_raw.xlsx` або `data/metadata/test_log_raw.csv`.
 3. Встановіть залежності:
 
@@ -25,9 +25,9 @@ pip install -r requirements.txt
 ```bash
 python src/data/standardize_log.py \
   --input data/metadata/test_log_raw.xlsx \
-  --sheet D1_T1 \
+  --sheet T1 \
   --output data/metadata/test_log_standardized.csv \
-  --plan-output data/metadata/test_plan_reference_day01.csv \
+  --plan-output data/metadata/test_plan_reference.csv \
   --interactive
   
 python src/data/video_inventory.py --video-root data/raw_videos --output data/metadata/video_inventory.csv
@@ -39,8 +39,8 @@ python src/data/extract_keyframes.py --metadata data/metadata/test_log_linked.cs
 
 ```bash
 python src/tracking/wire_tracker.py \
-  --video "data/raw_videos/day01_camera_setup/D01_T02_15cm/IMG_9531 3.mov" \
-  --video-id D01_T02_15cm_003 --band-y 560 645
+  --video "data/raw_videos/experiments/T02_15cm/IMG_9531 3.mov" \
+  --video-id T02_15cm_003 --band-y 560 645
 ```
 
 Додатково `--nozzle-band-y 700 760` вмикає перевірку «дріт проти сопла» (кут відставання).

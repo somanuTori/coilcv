@@ -2,7 +2,7 @@
 
 Why: new recordings are not possible, but the methods must be evaluated for camera setups
 that were never filmed (other pixel scale k, blur, noise, glare) and for defects of known size.
-The simulator reproduces the front view of the Day-1 recordings (D01_T02_15cm_003):
+The simulator reproduces the front view of the lab recordings (T02_15cm_003):
 
     flanges | copper winding in the slot | flanges          <- coil (axis horizontal)
               free wire span on dark background

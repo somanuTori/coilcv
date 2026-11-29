@@ -17,7 +17,7 @@ This writes `thesis_pack/` and `thesis_pack.zip`, about 30 files and 2.6 MB. `00
 
 1. Go to claude.ai → **Projects** → **Create project**. Name it, for example, "Master thesis – wire displacement CV".
 2. Under **Project knowledge**, upload:
-   * everything from `thesis_pack/`: `00_START_HERE.md`, `report_day01.md`, `docs/`, `tables/`, `figures/`. Upload the files themselves; the zip is only for backup or sending;
+   * everything from `thesis_pack/`: `00_START_HERE.md`, `report_experiments.md`, `docs/`, `tables/`, `figures/`. Upload the files themselves; the zip is only for backup or sending;
    * the current thesis text, `description_video_gap_detection_coil_winding.docx`;
    * the main source PDFs: Sun et al. 2023 (`applsci-13-01480-v2.pdf`) and the other papers you cite from `sources/`.
 3. In **Project instructions**, paste:
@@ -25,7 +25,7 @@ This writes `thesis_pack/` and `thesis_pack.zip`, about 30 files and 2.6 MB. `00
    ```text
    You help me write my master's thesis «Система комп'ютерного зору для контролю зміщення дроту в процесі
    намотування котушок». Write the thesis text in Ukrainian, academic style, master's research level.
-   Facts and numbers: use ONLY 00_START_HERE.md, report_day01.md and the files in tables/ and figures/.
+   Facts and numbers: use ONLY 00_START_HERE.md, report_experiments.md and the files in tables/ and figures/.
    After every number give its source file in brackets, e.g. [summary.csv]; I remove them at the end.
    Keep the equation numbering of the thesis docx (1)-(76); new equations continue from (77).
    If a number or experiment is missing, write «TODO: …» instead of inventing it.
@@ -54,10 +54,10 @@ The repo is already initialised (`git init`, branch `master`, nothing committed)
 What *is* included, about 5 MB:
 * the code, tests and docs;
 * the synthetic demo video;
-* `results/day01/`, with simplified tracks and `DATA_GUIDE.md`;
-* `data/public/lab_test_log_day01.csv`, the simplified log.
+* `results/experiments/`, with simplified tracks and `DATA_GUIDE.md`;
+* `data/public/lab_test_log.csv`, the simplified log.
 
-Your results live in a **folder** (`results/day01/`) rather than a branch. A visitor sees them straight away on the main page, and `coilcv.py demo` works without switching branches.
+Your results live in a **folder** (`results/experiments/`) rather than a branch. A visitor sees them straight away on the main page, and `coilcv.py demo` works without switching branches.
 
 ### Steps
 
@@ -89,7 +89,7 @@ Your results live in a **folder** (`results/day01/`) rather than a branch. A vis
 
 5. **Check on github.com:**
    * the README shows;
-   * `results/day01/report.md` shows the figures;
+   * `results/experiments/report.md` shows the figures;
    * `examples/demo/videos/synthetic_stall.mp4` is there.
 6. **Mark the interim version:**
 
@@ -108,7 +108,7 @@ Optional: a short **real** demo clip. Cut about 10 s around the systematic defec
    * review: winding defects, CV methods, Sun et al.;
    * method: system parameters, gap method, tracker;
    * synthetic validation;
-   * experiments, Day 1;
+   * experiments (experimental stage);
    * setup recommendations;
    * conclusions.
 2. **Systematic defect.** Check its cause against the machine program: looseEndRots, the layer start position, the dwell at the flange. If one more run with a changed parameter is ever possible, it is the strongest experiment for the thesis.

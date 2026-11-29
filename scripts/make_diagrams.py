@@ -2,7 +2,7 @@
 
 fig1_physical_setup   - the machine, camera, light and what is measured where (physical side)
 fig2_program_levels   - the software pipeline split by measurement level (program side)
-fig3_real_walkthrough - every stage of the tracker on a real recording (D01_T02_15cm_003)
+fig3_real_walkthrough - every stage of the tracker on a real recording (T02_15cm_003)
 
     python scripts/make_diagrams.py                # both languages, docs/figures/
     python scripts/make_diagrams.py --lang uk
@@ -43,6 +43,14 @@ def save(fig, name: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "svg"):
         fig.savefig(OUT / f"{name}_{LANG}.{ext}", dpi=200, bbox_inches="tight")
+    # Title-free copy for the thesis (LaTeX adds its own "Рисунок N.M" caption).
+    titles = [t for t in fig.texts + [a for ax in fig.axes for a in ax.texts]
+              if t.get_text().startswith(("Fig. ", "Рис. ", "coilcv - "))]
+    if fig._suptitle is not None and fig._suptitle.get_text().startswith(("Fig. ", "Рис. ", "coilcv - ")):
+        titles.append(fig._suptitle)
+    for t in titles:
+        t.set_visible(False)
+    fig.savefig(OUT / f"{name}_{LANG}_notitle.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
     print("saved", OUT / f"{name}_{LANG}.png")
 
@@ -436,7 +444,7 @@ def fig2_program_levels() -> None:
     box(ax, X1, 0.04, 0.42, 0.095, T("Systematic defects", "Систематичні дефекти"),
         [T("group defects by winding layer No. and slot position (+-0.05)", "групування за номером робочого шару і позицією в пазу (+-0.05)"),
          T("systematic = same place in >= 2 videos", "систематичний = те саме місце в >= 2 відео"),
-         T("Day 1: layer 2, position 0.86, all 3 videos", "День 1: шар 2, позиція 0.86, усі 3 відео")], TRACK_C)
+         T("Experiments: layer 2, position 0.86, all 3 videos", "Експерименти: шар 2, позиція 0.86, усі 3 відео")], TRACK_C)
     box(ax, X1 + 0.435, 0.04, 0.42, 0.095, T("Report and recommendations", "Звіт і рекомендації"),
         [T("report.md, summary.csv, defects_across_videos.csv", "report.md, summary.csv, defects_across_videos.csv"),
          T("magnification x(10 / N_D), distance, fps, view, light, background", "збільшення x(10 / N_D), відстань, fps, вид, світло, фон"),
@@ -460,7 +468,7 @@ def fig2_program_levels() -> None:
 
 
 # =====================================================================================
-# Fig. 3 - real data walkthrough (D01_T02_15cm_003)
+# Fig. 3 - real data walkthrough (T02_15cm_003)
 # =====================================================================================
 
 def fig3_real_walkthrough() -> None:
@@ -468,15 +476,15 @@ def fig3_real_walkthrough() -> None:
     from scipy.signal import detrend, welch
     from src.tracking.wire_tracker import find_slot_edges, read_band, subpixel_peak
 
-    vid = "D01_T02_15cm_003"
-    video = ROOT / "data/raw_videos/day01_camera_setup/D01_T02_15cm/IMG_9531 3.mov"
-    track_csv = ROOT / f"results/day01/{vid}/wire_track_{vid}.csv"
+    vid = "T02_15cm_003"
+    video = ROOT / "data/raw_videos/experiments/T02_15cm/IMG_9531 3.mov"
+    track_csv = ROOT / f"results/experiments/{vid}/wire_track_{vid}.csv"
     if not video.exists() or not track_csv.exists():
         print("fig3 skipped: raw video or full track not found")
         return
     band_y, nozzle_y, k = (560, 645), (700, 760), 0.0977
     tr = pd.read_csv(track_csv)
-    ev = pd.read_csv(ROOT / f"results/day01/{vid}/wire_events_{vid}.csv")
+    ev = pd.read_csv(ROOT / f"results/experiments/{vid}/wire_events_{vid}.csv")
     bands, fps, _ = read_band(video, *band_y)
     n = len(bands)
     background = np.median(bands[np.linspace(0, n - 1, min(n, 300), dtype=int)], axis=0)

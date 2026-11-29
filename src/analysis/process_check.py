@@ -10,7 +10,7 @@ Independent measurements from the video only:
 Compared with the log: spindle speed (rpm), turns per layer, number of layers, slot width.
 
 Usage:
-    python -m src.analysis.process_check --track outputs/tables/wire_track_D01_T02_15cm_003.csv \
+    python -m src.analysis.process_check --track outputs/tables/wire_track_T02_15cm_003.csv \
         --rpm 300 --turns-per-layer 55.5 --layers 2 --d-wire 0.2
 """
 from __future__ import annotations

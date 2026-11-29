@@ -1,0 +1,4 @@
+video_file,video_id,camera,resolution,fps,distance_cm,zoom,angle_deg,lighting,background,view,wire_diameter_mm,slot_width_mm,spindle_rpm,turns_per_layer,layers,band_y,band_x,nozzle_band_y,notes
+T02_15cm/IMG_9531 3.mov,T02_15cm_003,iPhone 15,3840x2160,60,15,2,90,ceiling lamp,none,front,0.2,11.1,300,55.5,2,560 645,,700 760,cropped clip with nozzle
+T06_15/IMG_9555.MOV,T06_15cm_001,iPhone 15,3840x2160,60,15,1,75,side light,none,front,0.2,11.1,150,55.5,2,2615 2690,1000 1260,2760 2820,
+T07_15/IMG_9556.MOV,T07_15cm_001,iPhone 15,3840x2160,60,15,1,75,side light,none,front,0.2,11.1,150,55.5,2,2622 2705,1050 1320,2790 2850,

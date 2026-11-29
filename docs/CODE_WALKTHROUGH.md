@@ -22,7 +22,7 @@ src/
 config/camera_config.yaml    <- design values: k = 0.02 mm/px, wire 0.2 mm, slot 11.1 mm
 templates/setup_template.csv <- the table a user fills in
 examples/demo/               <- synthetic video + setup table for `coilcv.py demo`
-results/day01/               <- the author's results (report.md, DATA_GUIDE.md, per-video tables and plots)
+results/experiments/               <- the author's results (report.md, DATA_GUIDE.md, per-video tables and plots)
 tests/                       <- pytest: gap method equations, tracker event classes, synthetic stall
 scripts/                     <- make_thesis_pack.py (upload pack for Claude chat), make_diagrams.py (Fig. 1-3)
 ```
@@ -115,10 +115,10 @@ Run these from the project folder with the project's Python (`.venv/bin/python`,
    ```
 
 4. **Read one real result end to end.** For T06:
-   1. `results/day01/report.md`, the T06 section;
-   2. `results/day01/D01_T06_15cm_001/wire_track_D01_T06_15cm_001.png`;
-   3. `wire_events_D01_T06_15cm_001.csv`: find the `displacement_defect` rows;
-   4. `track_simplified_D01_T06_15cm_001.csv`: look at the frames at those times.
+   1. `results/experiments/report.md`, the T06 section;
+   2. `results/experiments/T06_15cm_001/wire_track_T06_15cm_001.png`;
+   3. `wire_events_T06_15cm_001.csv`: find the `displacement_defect` rows;
+   4. `track_simplified_T06_15cm_001.csv`: look at the frames at those times.
 
 5. **The gap method on one image:**
    ```bash

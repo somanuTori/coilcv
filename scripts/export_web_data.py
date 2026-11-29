@@ -31,9 +31,9 @@ from src.analysis import assess  # noqa: E402
 from src.tracking.wire_tracker import THRESHOLDS_MM  # noqa: E402
 from src.utils import system_params as sp  # noqa: E402
 
-DAY = ROOT / "results" / "day01"
+DAY = ROOT / "results" / "experiments"
 SYN = ROOT / "results" / "synthetic"
-REPLAY_VID, REPLAY_FPS = "D01_T02_15cm_003", 20
+REPLAY_VID, REPLAY_FPS = "T02_15cm_003", 20
 
 
 def _clean(o):
@@ -115,7 +115,7 @@ def sweeps() -> tuple[dict, dict]:
             {"source": "results/synthetic/profile_sweep.csv", "rows": _records(pr)})
 
 
-def day01() -> dict:
+def experiments() -> dict:
     rd = lambda f: _records(pd.read_csv(DAY / f, encoding="utf-8-sig"))  # noqa: E731
     out = {"summary": rd("summary.csv"), "setup": rd("setup.csv"), "defects_across_videos": rd("defects_across_videos.csv"),
            "videos": {}}
@@ -234,7 +234,7 @@ def main() -> None:
     tr, pr = sweeps()
     m = meta()
     files = {"meta": m, "pipeline": pipeline(m["coilcv_commit"]), "targets": targets(), "camera_presets": cameras(), "parity": parity(),
-             "system_params": system_params(), "tracker_sweep": tr, "profile_sweep": pr, "day01": day01(),
+             "system_params": system_params(), "tracker_sweep": tr, "profile_sweep": pr, "experiments": experiments(),
              "replay_T02": replay()}
     for name, obj in files.items():
         p = a.out / f"{name}.json"

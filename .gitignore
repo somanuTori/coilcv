@@ -8,14 +8,14 @@ data/processed/
 *.HEIC
 !examples/demo/videos/*.mp4
 !docs/media/*.mp4
-# Generated outputs (results/day01 is the curated copy of the author's results)
+# Generated outputs (results/experiments is the curated copy of the author's results)
 outputs/
 results/*
-!results/day01/
+!results/experiments/
 !results/synthetic/
-# full per-frame tracks stay local; the repo has track_simplified_*.csv (see results/day01/DATA_GUIDE.md)
-results/day01/**/wire_track_*.csv
-# private lab log; the public, simplified copy is data/public/lab_test_log_day01.csv
+# full per-frame tracks stay local; the repo has track_simplified_*.csv (see results/experiments/DATA_GUIDE.md)
+results/experiments/**/wire_track_*.csv
+# private lab log; the public, simplified copy is data/public/lab_test_log.csv
 data/metadata/
 *.xlsx
 # Python / tooling

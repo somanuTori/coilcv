@@ -9,7 +9,7 @@ Master's thesis project: *Система комп'ютерного зору дл
 
 **Author:** Solomiia Serant · **Supervisor:** Yuryi Homa · Lviv Polytechnic National University, 2026
 
-**Project page:** [somanutori.github.io/coilcv-site](https://somanutori.github.io/coilcv-site/) · **Setup planner:** [Coil Winder Lab](https://somanutori.github.io/coilcv-site/lab/) · **Thesis:** *in preparation* · **Data guide:** [results/day01/DATA_GUIDE.md](results/day01/DATA_GUIDE.md)
+**Project page:** [somanutori.github.io/coilcv-site](https://somanutori.github.io/coilcv-site/) · **Setup planner:** [Coil Winder Lab](https://somanutori.github.io/coilcv-site/lab/) · **Thesis:** *in preparation* · **Data guide:** [results/experiments/DATA_GUIDE.md](results/experiments/DATA_GUIDE.md)
 
 Point a camera at your coil winding machine, record a few runs, fill in one table, and get a report that says:
 
@@ -110,7 +110,7 @@ python -m src.vision.gap_detection --help     # thesis gap method on a single pr
 
 ## Author's results
 
-`results/day01/` holds the assessment of the author's lab recordings (iPhone 15, 4K 60 fps, 15 cm, wire 0.2 mm, slot 11.1 mm): [report](results/day01/report.md), [data guide](results/day01/DATA_GUIDE.md), simplified lab log [data/public/lab_test_log_day01.csv](data/public/lab_test_log_day01.csv). The raw videos are not in the repository.
+`results/experiments/` holds the assessment of the author's lab recordings (iPhone 15, 4K 60 fps, 15 cm, wire 0.2 mm, slot 11.1 mm): [report](results/experiments/report.md), [data guide](results/experiments/DATA_GUIDE.md), simplified lab log [data/public/lab_test_log.csv](data/public/lab_test_log.csv). The raw videos are not in the repository.
 
 ## Repository layout
 
@@ -124,7 +124,7 @@ src/utils/              system parameters, eq. (48)-(67)
 src/data/               lab log standardisation (author's data pipeline, docs/README_uk_pipeline.md)
 templates/              setup table template
 examples/demo/          demo video and setup table
-results/day01/          author's results
+results/experiments/          author's results
 tests/                  pytest
 ```
 

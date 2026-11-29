@@ -1,4 +1,4 @@
-"""README hero animation: the real recording D01_T02_15cm_003 around the systematic defect,
+"""README hero animation: the real recording T02_15cm_003 around the systematic defect,
 with the tracker overlay (left) and the live measurement (right).
 
     python scripts/make_readme_gif.py            # -> docs/media/coilcv_demo.gif and .mp4
@@ -21,9 +21,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-VID = "D01_T02_15cm_003"
-VIDEO = ROOT / "data/raw_videos/day01_camera_setup/D01_T02_15cm/IMG_9531 3.mov"
-TRACK = ROOT / f"results/day01/{VID}/wire_track_{VID}.csv"
+VID = "T02_15cm_003"
+VIDEO = ROOT / "data/raw_videos/experiments/T02_15cm/IMG_9531 3.mov"
+TRACK = ROOT / f"results/experiments/{VID}/wire_track_{VID}.csv"
 OUT = ROOT / "docs" / "media"
 BAND_Y, NOZZLE_Y, K = (560, 645), (700, 760), 0.0977
 T0, T1, STEP, OUT_FPS = 25.0, 34.0, 3, 20          # every 3rd frame of 60 fps, played at 20 fps = 1x speed

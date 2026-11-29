@@ -15,8 +15,8 @@ Method (see config/processing_config.yaml: intensity_projection_subpixel_gaussia
 
 Usage:
     python src/tracking/wire_tracker.py \
-        --video "data/raw_videos/day01_camera_setup/D01_T02_15cm/IMG_9531 3.mov" \
-        --video-id D01_T02_15cm_003 \
+        --video "data/raw_videos/experiments/T02_15cm/IMG_9531 3.mov" \
+        --video-id T02_15cm_003 \
         --band-y 560 645 --nozzle-band-y 700 760
 """
 from __future__ import annotations
@@ -452,7 +452,7 @@ def main() -> None:
                 tuple(args.band_x) if args.band_x else None, prm, args.tables_dir, args.figures_dir)
 
 
-# Physical anomaly thresholds. The px defaults above were tuned on D01_T02_15cm_003
+# Physical anomaly thresholds. The px defaults above were tuned on T02_15cm_003
 # (k ~ 0.098 mm/px): 6 px ~ 0.6 mm, 4 px ~ 0.4 mm, 2 px ~ 0.2 mm, 5 px ~ 0.5 mm.
 THRESHOLDS_MM = {"jump": 0.6, "resid": 0.4, "linear": 0.2, "lag": 0.5}
 

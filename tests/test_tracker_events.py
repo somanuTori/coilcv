@@ -32,3 +32,21 @@ def test_synthetic_stall_detected(tmp_path: Path):
     hits = ev[(ev["class"] == "displacement_defect") & (ev.t_start_s < 7.7) & (ev.t_end_s > 5.5)]
     assert len(hits) >= 1
     assert (ev["class"] == "displacement_defect").sum() == len(hits)   # no false defects
+
+
+def test_still_jitter_ignores_parking_offsets():
+    # regression: two parked positions 30 px apart must not count as 30 px of jitter
+    import numpy as np
+    from src.analysis.assess import still_jitter
+    rng = np.random.default_rng(0)
+    x = np.r_[100 + 0.1 * rng.standard_normal(120), np.linspace(100, 130, 60), 130 + 0.1 * rng.standard_normal(120)]
+    assert abs(still_jitter(pd.Series(x), fps=30) - 0.1) < 0.03
+
+
+def test_still_jitter_ignores_slow_traverse():
+    # regression: a slow traverse (0.08 px/frame) must not be treated as a parked wire
+    import numpy as np
+    from src.analysis.assess import still_jitter
+    rng = np.random.default_rng(1)
+    x = np.r_[100 + 0.1 * rng.standard_normal(120), 100 + 0.08 * np.arange(300), 124 + 0.1 * rng.standard_normal(120)]
+    assert abs(still_jitter(pd.Series(x), fps=60) - 0.1) < 0.03

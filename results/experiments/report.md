@@ -4,9 +4,9 @@
 
 | video | resolution | fps | k, mm/px | px per wire | frames/rev | wire tracked | rpm video / log | defects | gap method |
 |---|---|---|---|---|---|---|---|---|---|
-| D01_T02_15cm_003 | 530x1230 | 60 | 0.0977 | 2.0 | 12.0 | 100% | 300 / 300.0 | 1 | not applicable (front view, 2.0 px/wire < 10) |
-| D01_T06_15cm_001 | 2160x3840 | 60 | 0.1141 | 1.8 | 24.0 | 100% | 150 / 150.0 | 2 | not applicable (front view, 1.8 px/wire < 10) |
-| D01_T07_15cm_001 | 2160x3840 | 60 | 0.1159 | 1.7 | 24.0 | 100% | 139 / 150.0 | 1 | not applicable (front view, 1.7 px/wire < 10) |
+| T02_15cm_003 | 530x1230 | 60 | 0.0977 | 2.0 | 12.0 | 100% | 300 / 300.0 | 1 | not applicable (front view, 2.0 px/wire < 10) |
+| T06_15cm_001 | 2160x3840 | 60 | 0.1141 | 1.8 | 24.0 | 100% | 150 / 150.0 | 2 | not applicable (front view, 1.8 px/wire < 10) |
+| T07_15cm_001 | 2160x3840 | 60 | 0.1159 | 1.7 | 24.0 | 100% | 139 / 150.0 | 1 | not applicable (front view, 1.7 px/wire < 10) |
 
 Targets: >= 10 px per wire for gap measurement (thesis eq. 52-53, confirmed on synthetic data), >= 2 px per wire for wire tracking, >= 3 frames per revolution (eq. 66).
 
@@ -14,18 +14,18 @@ Targets: >= 10 px per wire for gap measurement (thesis eq. 52-53, confirmed on s
 
 | winding layer | position in slot (0 = left flange, 1 = right) | videos | systematic |
 |---|---|---|---|
-| 2 | 0.86 | D01_T02_15cm_003, D01_T06_15cm_001, D01_T07_15cm_001 | yes |
-| 1 | 0.30 | D01_T06_15cm_001 | no |
+| 2 | 0.86 | T02_15cm_003, T06_15cm_001, T07_15cm_001 | yes |
+| 1 | 0.30 | T06_15cm_001 | no |
 
-## D01_T02_15cm_003
+## T02_15cm_003
 
-![track](D01_T02_15cm_003/wire_track_D01_T02_15cm_003.png)
+![track](T02_15cm_003/wire_track_T02_15cm_003.png)
 
 | quantity | value |
 |---|---|
 | pixel scale k | 0.0977 mm/px (slot 11.1 mm = 113.6 px) |
 | pixels per wire N_D | 2.0 |
-| centre jitter sigma_c | 21.04 px -> sigma_S = 2908 um, min detectable gap 8724 um |
+| centre jitter sigma_c | 0.12 px -> sigma_S = 16 um, min detectable gap 49 um |
 | sharpness (Laplacian var.) | 124 |
 | saturated coil pixels | 0.00 % |
 | wire SNR | 14.5 |
@@ -53,15 +53,15 @@ Process check against the log:
 - Front view: gaps can only be inferred from wire motion. For direct gap measurement (thesis eq. 44-47) add a profile view - camera tangent to the layer edge, matte background plate behind the coil, light at ~90 deg to the camera (thesis scheme 6).
 - 1 wire displacement defect(s) detected - see events table; if repeated at the same place in other runs the cause is systematic (process, not camera).
 
-## D01_T06_15cm_001
+## T06_15cm_001
 
-![track](D01_T06_15cm_001/wire_track_D01_T06_15cm_001.png)
+![track](T06_15cm_001/wire_track_T06_15cm_001.png)
 
 | quantity | value |
 |---|---|
 | pixel scale k | 0.1141 mm/px (slot 11.1 mm = 97.3 px) |
 | pixels per wire N_D | 1.8 |
-| centre jitter sigma_c | 21.23 px -> sigma_S = 3426 um, min detectable gap 10278 um |
+| centre jitter sigma_c | 0.10 px -> sigma_S = 16 um, min detectable gap 49 um |
 | sharpness (Laplacian var.) | 38 |
 | saturated coil pixels | 0.00 % |
 | wire SNR | 10.0 |
@@ -90,15 +90,15 @@ Process check against the log:
 - Front view: gaps can only be inferred from wire motion. For direct gap measurement (thesis eq. 44-47) add a profile view - camera tangent to the layer edge, matte background plate behind the coil, light at ~90 deg to the camera (thesis scheme 6).
 - 2 wire displacement defect(s) detected - see events table; if repeated at the same place in other runs the cause is systematic (process, not camera).
 
-## D01_T07_15cm_001
+## T07_15cm_001
 
-![track](D01_T07_15cm_001/wire_track_D01_T07_15cm_001.png)
+![track](T07_15cm_001/wire_track_T07_15cm_001.png)
 
 | quantity | value |
 |---|---|
 | pixel scale k | 0.1159 mm/px (slot 11.1 mm = 95.8 px) |
 | pixels per wire N_D | 1.7 |
-| centre jitter sigma_c | 26.10 px -> sigma_S = 4278 um, min detectable gap 12834 um |
+| centre jitter sigma_c | 0.10 px -> sigma_S = 16 um, min detectable gap 49 um |
 | sharpness (Laplacian var.) | 128 |
 | saturated coil pixels | 0.00 % |
 | wire SNR | 14.6 |

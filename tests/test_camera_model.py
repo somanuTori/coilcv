@@ -18,7 +18,7 @@ def test_phone_reproduces_measured_k():
     r = plan_setup("iphone15", 0, 0, 150)
     assert math.isclose(r["k_mm_per_px"], 0.115)
     assert r["k_source"] == "calibrated"
-    assert r["N_D_px_per_wire"] < 2.0 and not r["gap_ok"]          # day 1: 1.7-2.0 px per wire
+    assert r["N_D_px_per_wire"] < 2.0 and not r["gap_ok"]          # lab recordings: 1.7-2.0 px per wire
     assert math.isclose(r["frames_per_rev"], 60 * 60 / 300)          # eq. (62)
 
 

@@ -1,4 +1,4 @@
-"""Standardize the Day 1 coil-winding test log.
+"""Standardize the coil-winding test log of the experimental stage.
 
 This version is intentionally simple:
 - it uses the edited Excel table directly;
@@ -9,9 +9,9 @@ This version is intentionally simple:
 Usage:
     python src/data/standardize_log.py \
         --input data/metadata/test_log_raw.xlsx \
-        --sheet D1_T1 \
+        --sheet T1 \
         --output data/metadata/test_log_standardized.csv \
-        --plan-output data/metadata/test_plan_reference_day01.csv \
+        --plan-output data/metadata/test_plan_reference.csv \
         --interactive
 
 Then extract keyframes directly from the standardized log:
@@ -75,7 +75,6 @@ STANDARD_COLUMNS = [
     "file_path",
     "path_exists",
     "ready_for_keyframes",
-    "test_day",
     "test_group",
     "test_type",
     "date",
@@ -177,25 +176,27 @@ def parse_yes_no_from_fixed(value: Any) -> str:
 
 
 def normalize_video_id(raw_test_name: str, row_index: int) -> str:
+    """Raw names such as 'D1_T2_15cm' or 'T02 15cm' become 'T02_15cm_001'.
+
+    The day prefix of the raw lab log (D1_, D01_) is dropped: all recordings
+    belong to one experimental stage.
+    """
     raw = clean_text(raw_test_name)
     if not raw:
-        return f"D01_UNKNOWN_{row_index + 1:03d}"
+        return f"UNKNOWN_{row_index + 1:03d}"
 
     text = raw.strip().replace(" ", "_")
     text = re.sub(r"[^A-Za-z0-9_]+", "_", text).strip("_")
-    text = re.sub(r"^D1_", "D01_", text, flags=re.IGNORECASE)
-    text = re.sub(r"^(D01_T)(\d)(?=_)", r"\g<1>0\2", text, flags=re.IGNORECASE)
+    text = re.sub(r"^D0?\d_", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"^T(\d)(?=_)", r"T0\1", text, flags=re.IGNORECASE)
+    text = re.sub(r"^t", "T", text)
 
-    # Standardize D/t prefix only, keep human-readable parts such as 15cm.
-    text = re.sub(r"^d", "D", text)
-    text = re.sub(r"_t", "_T", text)
-
-    if text.startswith("D01_T") and not re.search(r"_\d{3}$", text):
+    if re.match(r"^T\d", text) and not re.search(r"_\d{3}$", text):
         text = f"{text}_001"
-    if text.lower() == "d01_image":
-        text = "D01_image_001"
-    if text.lower().startswith("d01_video"):
-        text = "D01_video_001"
+    if text.lower() == "image":
+        text = "image_001"
+    if text.lower().startswith("video"):
+        text = "video_001"
 
     return text
 
@@ -374,8 +375,7 @@ def standardize(
             "file_path": file_path,
             "path_exists": exists,
             "ready_for_keyframes": "yes" if exists == "yes" and original_video_name else "no",
-            "test_day": "D01",
-            "test_group": "day01_camera_setup",
+            "test_group": "experiments",
             "test_type": infer_test_type(raw_test, original_video_name),
             "date": today,
             "camera_device": "iPhone 15",
@@ -432,9 +432,9 @@ def standardize(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
-    parser.add_argument("--sheet", default="D1_T1")
+    parser.add_argument("--sheet", default="T1")
     parser.add_argument("--output", default=Path("data/metadata/test_log_standardized.csv"), type=Path)
-    parser.add_argument("--plan-output", default=Path("data/metadata/test_plan_reference_day01.csv"), type=Path)
+    parser.add_argument("--plan-output", default=Path("data/metadata/test_plan_reference.csv"), type=Path)
     parser.add_argument("--video-root", default=None, type=Path, help="Optional root folder for searching videos if file_path is empty.")
     parser.add_argument("--interactive", action="store_true", help="Pause after each major step and continue with Enter.")
     parser.add_argument("--wire-diameter-mm", type=float, default=None,

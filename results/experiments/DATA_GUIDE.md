@@ -1,18 +1,18 @@
-# Day-1 lab data and results: usage guide
+# Lab data and results of the experimental stage: usage guide
 
 These are the author's first recordings of a coil winding machine. All were taken with an iPhone 15 (4K, 60 fps) in front view, about 15 cm from the coil. The wire is 0.2 mm and the slot is 11.1 mm wide.
 
 The raw videos are **not** in the repository. Everything below was produced from them with:
 
 ```bash
-python coilcv.py assess --videos <raw video folder> --setup results/day01/setup.csv --out results/day01
+python coilcv.py assess --videos <raw video folder> --setup results/experiments/setup.csv --out results/experiments
 ```
 
 ## Files
 
 | file | what it is |
 |---|---|
-| `../../data/public/lab_test_log_day01.csv` | Test log of all 12 day-1 tests: camera setup, lighting, machine program. The `analysed` column marks the 3 tests analysed here. Simplified, English copy of the private Excel log. |
+| `../../data/public/lab_test_log.csv` | Test log of all 12 tests of the experimental stage: camera setup, lighting, machine program. The `analysed` column marks the 3 tests analysed here. Simplified, English copy of the private Excel log. |
 | `setup.csv` | Input table for `coilcv.py assess`, with the ROI coordinates found for each video. Same format as `templates/setup_template.csv`. |
 | `report.md` | **Start here.** Summary, the defect that repeats across videos, per-video quality, process check, recommendations. |
 | `summary.csv` | One row per video: everything in the report summary, machine-readable. |
@@ -48,9 +48,9 @@ The full tracks (27 columns, including every flag) stay with the author. Rerun `
 
 ```python
 import pandas as pd
-s = pd.read_csv("results/day01/summary.csv")
-k = s.set_index("video_id").k_mm_per_px["D01_T06_15cm_001"]
-t = pd.read_csv("results/day01/D01_T06_15cm_001/track_simplified_D01_T06_15cm_001.csv")
+s = pd.read_csv("results/experiments/summary.csv")
+k = s.set_index("video_id").k_mm_per_px["T06_15cm_001"]
+t = pd.read_csv("results/experiments/T06_15cm_001/track_simplified_T06_15cm_001.csv")
 t["wire_x_mm"] = t.wire_x_px * k
 t[t.winding_layer].plot(x="time_s", y="wire_x_mm")
 ```

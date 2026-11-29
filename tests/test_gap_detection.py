@@ -125,7 +125,7 @@ def test_noise_and_blur_do_not_create_false_defects():
 
 
 def test_two_px_per_wire_is_not_resolvable():
-    """Current Day-1 videos have ~2 px per turn; the method must not report turns there."""
+    """Current lab videos have ~2 px per turn; the method must not report turns there."""
     d_px = 2.0
     k = D / d_px
     xs = [4 + i * d_px for i in range(20)]

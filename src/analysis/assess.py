@@ -144,6 +144,25 @@ def recommendations(row: dict) -> list[str]:
     return rec
 
 
+def still_jitter(x: pd.Series, fps: float, max_range_px: float = 1.0, default: float = 0.5) -> float:
+    """sigma_c: std of the wire position while the wire stands still (parked guide).
+
+    Still = the position stays within max_range_px over a centred 1 s window (a net-range test, so a
+    slow traverse of ~0.1 px/frame is not mistaken for standing still). Each contiguous still run is
+    centred on its own mean before pooling, so different parking positions do not count as jitter.
+    """
+    w = x.rolling(int(fps), center=True)
+    still = ((w.max() - w.min()) < max_range_px).to_numpy()
+    run_id = np.cumsum(np.r_[True, still[1:] != still[:-1]])
+    var, n = 0.0, 0
+    for r in np.unique(run_id[still]):
+        seg = x[(run_id == r) & still].dropna()
+        if len(seg) >= fps:
+            var += float(((seg - seg.mean()) ** 2).sum())
+            n += len(seg) - 1
+    return float(np.sqrt(var / n)) if n > 0 else default
+
+
 @dataclass
 class AssessResult:
     summary: dict
@@ -180,9 +199,7 @@ def assess_video(row: pd.Series, videos_dir: Path, out_dir: Path, verbose: bool 
     tr, ev = res["track"], res["events"]
     q = image_quality(frames, band_y, slot)
 
-    # sigma_c: wire position jitter while the wire stands still (if such a period exists)
-    still = tr[(tr.wire_x.diff().abs().rolling(int(fps)).max() < 0.3)]
-    sigma_c = float(still.wire_x.std()) if len(still) > fps else 0.5
+    sigma_c = still_jitter(tr.wire_x, fps)
     p = pd.Series(evaluate(Inputs(vid, L_mm=slot_mm, P_px=slot_px, d_wire_mm=d_wire, sigma_c_px=sigma_c, fps=fps,
                         rpm=rpm or 300)))
     proc = process_metrics(tr, fps, res["slot"][1] - res["slot"][0], d_wire, rpm, tpl, _num(row.get("layers")),
