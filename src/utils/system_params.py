@@ -97,7 +97,10 @@ def k_sweep(d_wire_mm: float = 0.20, sigma_c_px: float = 0.5, frame_px: int = 38
 #   d = object distance from the lens, f = focal length; for d >> f this is the pinhole k = p d / f)
 #   field of view along the slot:  FOV = k * W   (W = image width in px along the slot)
 # The phone preset is CALIBRATED from our recordings (k_ref at d_ref, scaled ~ d), because its
-# nominal optics predict k about 2.3x smaller than measured (open question, see results review).
+# nominal optics predict k about 2.3x smaller than measured. Video metadata rule out a lens change
+# or digital zoom (main camera 5.96 mm, 26 mm equiv., full 3840x2160 frame) and the 15 cm distance was
+# measured with a ruler. With the nominal k the pitch in px means a 0.09-0.11 mm wire and a 4.8-5.7 mm
+# slot, i.e. d_D = 0.2 mm / L = 11.1 mm are probably wrong (to confirm on the spool label / caliper).
 # ---------------------------------------------------------------------------------------------
 SLOT_FOV_MARGIN = 1.2      # the field of view must cover the slot plus 20 %
 
@@ -137,7 +140,7 @@ CAMERAS: tuple[Camera, ...] = (
            (VideoMode("4K 60 fps", 3840, 2160, 60, 2.1), VideoMode("4K 30 fps", 3840, 2160, 30, 2.1),
             VideoMode("1080p 240 fps", 1920, 1080, 240, 4.2)),
            (Lens("1x main", 6.0, 150, 0.115, 150, "k_ref = mean of T06, T07 (0.114, 0.116 mm/px at 15 cm)"),
-            Lens("2x crop", 12.0, 150, 0.0977, 150, "k_ref = T02 (0.0977 mm/px at 15 cm), cropped clip; to recheck")),
+            Lens("2x crop", 12.0, 150, 0.0977, 150, "k_ref = T02 (0.0977 mm/px at 15 cm), crop of a 1x 4K clip (26 mm equiv.)")),
            "k calibrated on the lab recordings; nominal optics (f, pixel) from public specs, not verified", False),
     Camera("pi_hq", "Raspberry Pi HQ Camera", "Sony IMX477, 4056x3040, 1.55 um",
            (VideoMode("2028x1520 40 fps (2x2 binned)", 2028, 1520, 40, 3.1),
