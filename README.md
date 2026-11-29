@@ -112,6 +112,8 @@ python -m src.vision.gap_detection --help     # thesis gap method on a single pr
 
 `results/experiments/` holds the assessment of the author's lab recordings (iPhone 15, 4K 60 fps, 15 cm, wire 0.2 mm, slot 11.1 mm): [report](results/experiments/report.md), [data guide](results/experiments/DATA_GUIDE.md), simplified lab log [data/public/lab_test_log.csv](data/public/lab_test_log.csv). The raw videos are not in the repository.
 
+They were made with OpenCV 4.6 and reproduce exactly with it; with OpenCV 5 the main finding is the same and some numbers shift slightly (HDR colour decoding). Details: [Reproducing these results](results/experiments/DATA_GUIDE.md#reproducing-these-results-opencv-version).
+
 ## Repository layout
 
 ```text

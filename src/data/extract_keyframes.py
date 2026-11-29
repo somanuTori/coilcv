@@ -11,9 +11,11 @@ import cv2
 import pandas as pd
 import numpy as np
 
+from src.utils.video_io import open_video
+
 
 def extract_for_video(video_path: Path, video_id: str, output_root: Path, n_frames: int) -> int:
-    cap = cv2.VideoCapture(str(video_path))
+    cap = open_video(str(video_path))
     if not cap.isOpened():
         return 0
     frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)

@@ -21,6 +21,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.utils.video_io import open_video  # noqa: E402
 VID = "T02_15cm_003"
 VIDEO = ROOT / "data/raw_videos/experiments/T02_15cm/IMG_9531 3.mov"
 TRACK = ROOT / f"results/experiments/{VID}/wire_track_{VID}.csv"
@@ -39,7 +41,7 @@ def main() -> None:
     fps = 1 / np.median(np.diff(tr.time_s))
     lag_med = (tr.wire_x_coil - tr.nozzle_x)[tr.winding_layer].median()
     win = tr[(tr.time_s >= T0) & (tr.time_s <= T1)]
-    cap = cv2.VideoCapture(str(VIDEO))
+    cap = open_video(str(VIDEO))
     tmp = Path(tempfile.mkdtemp())
     idx = win.index[::STEP]
     for n, i in enumerate(idx):

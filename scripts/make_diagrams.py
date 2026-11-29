@@ -475,6 +475,7 @@ def fig3_real_walkthrough() -> None:
     import cv2
     from scipy.signal import detrend, welch
     from src.tracking.wire_tracker import find_slot_edges, read_band, subpixel_peak
+    from src.utils.video_io import open_video
 
     vid = "T02_15cm_003"
     video = ROOT / "data/raw_videos/experiments/T02_15cm/IMG_9531 3.mov"
@@ -492,7 +493,7 @@ def fig3_real_walkthrough() -> None:
     t_show = 25.0
     i = int(round(t_show * fps))
     row = tr.iloc[i]
-    cap = cv2.VideoCapture(str(video))
+    cap = open_video(str(video))
     cap.set(cv2.CAP_PROP_POS_FRAMES, i)
     _, frame = cap.read()
     cap.release()
