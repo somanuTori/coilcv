@@ -13,6 +13,7 @@ outputs/
 results/*
 !results/experiments/
 !results/synthetic/
+!results/edge/
 # full per-frame tracks stay local; the repo has track_simplified_*.csv (see results/experiments/DATA_GUIDE.md)
 results/experiments/**/wire_track_*.csv
 # private lab log; the public, simplified copy is data/public/lab_test_log.csv
@@ -20,6 +21,7 @@ data/metadata/
 *.xlsx
 # Python / tooling
 .venv/
+.venv-edge/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

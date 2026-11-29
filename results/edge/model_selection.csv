@@ -1,0 +1,7 @@
+model,params_M,coco_mAP50_95,nms_free,weights_fp32_MB,weights_int8_MB,GFLOPs_640,GFLOPs_416,GFLOPs_320,fps_pi4_640,fps_pi4_416,fps_pi4_320,act_MB_320,ram_pi4_MB_320,fits_ram,fits_fps_min,meets_fps_goal,fits,role
+yolov5n,2.509,34.3,False,9.6,2.4,7.18,3.03,1.79,4.1,9.2,15.6,7.9,105.0,True,True,False,True,
+yolov8n,3.011,37.3,False,11.5,2.9,8.19,3.46,2.05,3.7,8.1,13.6,9.0,110.0,True,True,False,True,
+yolo11n,2.59,39.5,False,9.9,2.5,6.5,2.73,1.61,4.4,10.2,17.3,10.7,111.0,True,True,False,True,accuracy reference
+yolo26n,2.505,40.1,True,9.6,2.4,5.89,2.46,1.45,4.7,11.4,19.3,10.7,111.0,True,True,False,True,chosen
+yolo11s,9.429,47.0,False,36.0,9.0,21.67,9.13,5.39,1.8,3.4,5.2,21.3,159.0,True,False,False,False,
+yolo26s,9.949,47.8,True,38.0,9.5,22.74,9.55,5.64,1.8,3.3,5.0,21.3,161.0,True,False,False,False,
