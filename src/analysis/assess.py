@@ -27,6 +27,7 @@ import pandas as pd
 from src.tracking.wire_tracker import (TrackerParams, find_slot_edges, track_video)
 from src.analysis.process_check import process_metrics
 from src.utils.system_params import Inputs, evaluate
+from src.utils.video_io import open_video
 
 # Targets (thesis section 8 and synthetic validation, docs/thesis_equation_map.md)
 TARGET_PX_PER_WIRE_GAP = 10      # thesis (52)-(53); synthetic: 8 px gives false defects
@@ -58,7 +59,7 @@ def _pair(v):
 
 
 def video_info(path: Path) -> dict:
-    cap = cv2.VideoCapture(str(path))
+    cap = open_video(str(path))
     if not cap.isOpened():
         raise FileNotFoundError(path)
     fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
@@ -70,7 +71,7 @@ def video_info(path: Path) -> dict:
 
 
 def sample_frames(path: Path, n: int = 40, band_x=None) -> list[np.ndarray]:
-    cap = cv2.VideoCapture(str(path))
+    cap = open_video(str(path))
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     out = []
     for i in np.linspace(0, max(total - 1, 0), n).astype(int):

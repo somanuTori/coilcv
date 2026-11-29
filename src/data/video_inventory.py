@@ -10,11 +10,13 @@ from pathlib import Path
 import cv2
 import pandas as pd
 
+from src.utils.video_io import open_video
+
 VIDEO_EXTENSIONS = {".mov", ".mp4", ".avi", ".mkv", ".m4v"}
 
 
 def inspect_video(path: Path, root: Path) -> dict:
-    cap = cv2.VideoCapture(str(path))
+    cap = open_video(str(path))
     if not cap.isOpened():
         return {
             "video_name": path.name, "file_path": str(path), "relative_path": str(path.relative_to(root)),

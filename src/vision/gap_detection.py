@@ -27,6 +27,8 @@ import cv2
 import numpy as np
 import pandas as pd
 
+from src.utils.video_io import open_video
+
 
 # =============================================================== Step 2. ROI, eq. (7)-(8)
 
@@ -428,7 +430,7 @@ def load_frame(args) -> np.ndarray:
         if img is None:
             raise FileNotFoundError(args.image)
         return img
-    cap = cv2.VideoCapture(str(args.video))
+    cap = open_video(str(args.video))
     cap.set(cv2.CAP_PROP_POS_FRAMES, args.frame)
     ok, f = cap.read()
     cap.release()

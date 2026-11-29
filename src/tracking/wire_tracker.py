@@ -34,6 +34,8 @@ import numpy as np
 import pandas as pd
 from scipy.ndimage import gaussian_filter1d, median_filter
 
+from src.utils.video_io import open_video
+
 
 # ---------------------------------------------------------------- reading
 
@@ -52,7 +54,7 @@ def read_band(video: Path, y0: int, y1: int,
               nozzle_band: tuple[int, int] | None = None,
               band_x: tuple[int, int] | None = None) -> tuple[np.ndarray, float, np.ndarray]:
     """band_x crops the frame horizontally first; all x values are then relative to band_x[0]."""
-    cap = cv2.VideoCapture(str(video))
+    cap = open_video(str(video))
     if not cap.isOpened():
         raise FileNotFoundError(video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
@@ -385,7 +387,7 @@ def plot(df: pd.DataFrame, slot: tuple[float, float], out: Path, title: str) -> 
 
 def overlay_samples(video: Path, df: pd.DataFrame, band: tuple[int, int], slot: tuple[float, float],
                     y_ref: float, out: Path, n: int = 8, band_x: tuple[int, int] | None = None) -> None:
-    cap = cv2.VideoCapture(str(video))
+    cap = open_video(str(video))
     idx = np.linspace(0, len(df) - 1, n, dtype=int)
     tiles = []
     for i in idx:

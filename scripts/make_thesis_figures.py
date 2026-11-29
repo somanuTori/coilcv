@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.tracking.wire_tracker import find_slot_edges, nozzle_x_from_band, subpixel_peak, track_frame  # noqa: E402
 from src.utils.system_params import K_DESIGN, N_D_MIN  # noqa: E402
+from src.utils.video_io import open_video  # noqa: E402
 
 EXP = ROOT / "results" / "experiments"
 SYN = ROOT / "results" / "synthetic"
@@ -191,7 +192,7 @@ def fig_tracker_frame(out: Path, vid: str = "T02_15cm_003", t_s: float = 15.0) -
         return None
     y0, y1 = map(int, setup.band_y.split())
     n0, n1 = map(int, setup.nozzle_band_y.split())
-    cap = cv2.VideoCapture(str(video))
+    cap = open_video(str(video))
     fps = cap.get(cv2.CAP_PROP_FPS)
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     target = int(round(t_s * fps))

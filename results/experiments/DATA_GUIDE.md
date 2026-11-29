@@ -67,3 +67,16 @@ t[t.winding_layer].plot(x="time_s", y="wire_x_mm")
 * `spindle_rpm`: the original log gave 150 for T02_002 and T02_003. These are crops of the same 300 rpm video as T02_001, so the value is corrected to 300.
 * `layers_programmed = 3`, but 111 turns at 55.5 per layer is 2 full layers. The video shows 2 winding layers.
 * T04, T05 and T08: the video files are missing.
+
+## Reproducing these results (OpenCV version)
+
+The iPhone clips store the camera rotation in the file. OpenCV 4.6 and OpenCV ≥ 5 used to turn the frames in opposite directions (180° apart), so the ROI rows in `setup.csv` pointed at different parts of the frame depending on the installed OpenCV. Since commit "Video orientation independent of the OpenCV version" coilcv reads the rotation from the file itself (`src/utils/video_io.py`) and always turns the frame the way these results were made: the coil is at the top of the frame and the nozzle below it.
+
+Re-running `python coilcv.py assess --videos <raw videos> --setup results/experiments/setup.csv`:
+
+| OpenCV | result |
+|---|---|
+| 4.6 (the version these results were made with) | `summary.csv` and `defects_across_videos.csv` identical |
+| 5.1 | the systematic defect is found in all 3 videos at the same place and time (layer 2, 0.85–0.87 of the slot, lag 17–19 px); k changes by < 1 %. T06 shifts: spindle speed from the video 120 instead of 150 rpm, and one extra short event (0.58 of the slot, lag 4 px) |
+
+The remaining difference comes from how the two versions decode the colour of the 10-bit HDR iPhone video (about 20 grey levels), not from the geometry.

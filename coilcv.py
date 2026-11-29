@@ -41,7 +41,8 @@ def cmd_demo(a):
 def cmd_roi(a):
     import cv2
     from src.analysis.assess import SETUP_COLUMNS
-    cap = cv2.VideoCapture(str(a.video))
+    from src.utils.video_io import open_video
+    cap = open_video(str(a.video))
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 1)
     cap.set(cv2.CAP_PROP_POS_FRAMES, int(n * a.at))
     ok, frame = cap.read()
