@@ -1,0 +1,6 @@
+# Raspberry Pi 4 (Raspberry Pi OS 64-bit): only what runs on the board, no torch / ultralytics
+ncnn
+numpy
+opencv-python-headless
+pandas
+psutil

@@ -1,0 +1,19 @@
+description: yolo26n fine-tuned on the coilcv wire/nozzle dataset (edge/02_make_dataset.py)
+author: Ultralytics
+version: "8.4.222"
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 320
+- 320
+names:
+  0: wire
+  1: nozzle
+args:
+  quantize: null
+channels: 3
+end2end: false

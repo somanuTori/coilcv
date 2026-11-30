@@ -1,0 +1,3 @@
+model,frames,wire_both_found,wire_dx_max_px,nozzle_dx_max_px
+yolo11n,60,57,0.147,0.997
+yolo26n,60,35,0.095,0.245
