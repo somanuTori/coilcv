@@ -6,7 +6,9 @@ caption is in LaTeX). Same style as scripts/make_thesis_figures.py.
   th_yolo_pi_runtime.png  the runtime on the module (T02 replayed in real time): lag deviation of the Pi vs the
                           offline coilcv track, DEFECT frames, and the speed factor sent to the motors
 
-Run:  .venv-edge/bin/python edge/07_thesis_figures.py [--copy-to ../../../thesis/figures]
+With --lang en the runtime figure for the English abstract (referat) is saved as th_yolo_pi_runtime_en.png.
+
+Run:  .venv-edge/bin/python edge/07_thesis_figures.py [--lang en] [--copy-to ../../../thesis/figures]
 """
 from __future__ import annotations
 
@@ -28,6 +30,11 @@ INK, INK2, GRID, DEFECT = "#0b0b0b", "#52514e", "#d9d8d4", "#d03b3b"
 CM = 1 / 2.54
 WIDTH = 16.5 * CM
 LAG_TOL_MM = 0.5
+LANG = "uk"
+
+
+def L(uk: str, en: str) -> str:
+    return en if LANG == "en" else uk
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
@@ -41,17 +48,18 @@ plt.rcParams.update({
 
 
 def panel(ax, letter: str) -> None:
+    letter = {"а": "a)", "б": "b)"}.get(letter, letter) if LANG == "en" else letter
     ax.text(-0.09, 1.02, letter, transform=ax.transAxes, fontsize=12, va="bottom", ha="left")
 
 
 def comma(ax) -> None:
     from matplotlib.ticker import FuncFormatter
-    f = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",").replace("-", "\u2212"))
+    f = FuncFormatter(lambda v, _: (f"{v:g}" if LANG == "en" else f"{v:g}".replace(".", ",")).replace("-", "\u2212"))
     ax.yaxis.set_major_formatter(f)
 
 
 def finish(fig, out: Path, name: str) -> Path:
-    p = out / f"{name}.png"
+    p = out / f"{name}{'_en' if LANG == 'en' else ''}.png"
     fig.savefig(p)
     plt.close(fig)
     print("->", p)
@@ -94,23 +102,23 @@ def fig_runtime(out: Path, run: str = "demo_realtime") -> Path:
     ax = axs[0]
     win = tr.winding_layer.astype(bool)
     ax.plot(tr.time_s.where(win), (tr.lag_dev_px * k).where(win), color=INK2, lw=0.9, alpha=0.7,
-            label="coilcv, увесь кадр (офлайн)")
+            label=L("coilcv, увесь кадр (офлайн)", "coilcv, full frame (offline)"))
     ok = fr.status.isin(["OK", "WARMUP"])
     bad = fr.status == "DEFECT"
-    ax.plot(fr.time_s[ok], fr.dev_mm[ok], ".", ms=3, color=C[0], label="YOLO на Raspberry Pi, норма")
-    ax.plot(fr.time_s[bad], fr.dev_mm[bad], ".", ms=4.5, color=DEFECT, label="YOLO на Raspberry Pi, DEFECT")
+    ax.plot(fr.time_s[ok], fr.dev_mm[ok], ".", ms=3, color=C[0], label=L("YOLO на Raspberry Pi, норма", "YOLO on Raspberry Pi, normal"))
+    ax.plot(fr.time_s[bad], fr.dev_mm[bad], ".", ms=4.5, color=DEFECT, label=L("YOLO на Raspberry Pi, DEFECT", "YOLO on Raspberry Pi, DEFECT"))
     for v in (LAG_TOL_MM, -LAG_TOL_MM):
         ax.axhline(v, color=DEFECT, lw=0.8, ls="--")
     ax.set_ylim(-2, 1.2)
-    ax.set_ylabel(r"$\Delta\lambda$, мм")
+    ax.set_ylabel(L(r"$\Delta\lambda$, мм", r"$\Delta\lambda$, mm"))
     comma(ax)
     ax.legend(loc="lower left", fontsize=8.5)
     panel(ax, "а")
     ax = axs[1]
     ax.step(fr.time_s, fr.speed_factor, where="post", color=INK)
     ax.set_ylim(0, 1.15)
-    ax.set_ylabel("коефіцієнт\nшвидкості")
-    ax.set_xlabel("час, с")
+    ax.set_ylabel(L("коефіцієнт\nшвидкості", "speed\nfactor"))
+    ax.set_xlabel(L("час, с", "time, s"))
     comma(ax)
     panel(ax, "б")
     return finish(fig, out, "th_yolo_pi_runtime")
@@ -119,9 +127,12 @@ def fig_runtime(out: Path, run: str = "demo_realtime") -> Path:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--copy-to", type=Path)
+    ap.add_argument("--lang", choices=["uk", "en"], default="uk")
     a = ap.parse_args()
+    global LANG
+    LANG = a.lang
     OUT.mkdir(parents=True, exist_ok=True)
-    for p in (fig_fps(OUT), fig_runtime(OUT)):
+    for p in ((fig_runtime(OUT),) if LANG == "en" else (fig_fps(OUT), fig_runtime(OUT))):
         if a.copy_to:
             shutil.copy(p, a.copy_to / p.name)
 

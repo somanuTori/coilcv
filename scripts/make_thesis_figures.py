@@ -1,4 +1,6 @@
 """Figures for the thesis (Ukrainian labels, no titles: the caption is in LaTeX).
+With --lang en the figures used in the English abstract (referat) are drawn with English labels and a
+decimal point and saved as <name>_en.png.
 
 Every figure is drawn from the program's own results, so it changes when the results change:
   results/experiments/*            lab recordings (tracks, events, layers, summary)
@@ -61,10 +63,21 @@ plt.rcParams.update({
 
 
 # ---------------------------------------------------------------- helpers
+LANG = "uk"               # "en": English labels, decimal point, files <name>_en.png
+
+
+def L(uk: str, en: str) -> str:
+    return en if LANG == "en" else uk
+
+
+def num(s: str) -> str:
+    return s if LANG == "en" else s.replace(".", ",")
+
+
 
 def _comma(v, _pos=None) -> str:
     s = f"{v:.6g}"
-    return s.replace("-", "−").replace(".", ",")
+    return num(s.replace("-", "−"))
 
 
 def finish(fig, out: Path, name: str) -> Path:
@@ -75,7 +88,7 @@ def finish(fig, out: Path, name: str) -> Path:
                 axis.set_major_formatter(FuncFormatter(_comma))
             elif scale == "log":
                 axis.set_major_formatter(LogFormatterSciNotation())
-    path = out / f"{name}.png"
+    path = out / f"{name}{'_en' if LANG == 'en' else ''}.png"
     fig.savefig(path)
     plt.close(fig)
     print("saved", path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
@@ -83,6 +96,7 @@ def finish(fig, out: Path, name: str) -> Path:
 
 
 def panel(ax, letter: str) -> None:
+    letter = {"а": "a", "б": "b", "в": "c"}.get(letter, letter) if LANG == "en" else letter
     ax.text(-0.01, 1.03, f"{letter})", transform=ax.transAxes, ha="right", va="bottom", fontsize=11)
 
 
@@ -232,7 +246,7 @@ def fig_tracker_frame(out: Path, vid: str = "T02_15cm_003", t_s: float = 15.0) -
     xa, xb = max(0, int(sl) - 60), min(frame.shape[1], int(sr) + 60)
     ax.imshow(cv2.cvtColor(frame[ya:yb, xa:xb], cv2.COLOR_BGR2RGB), extent=(xa, xb, yb, ya))
     tag = dict(fontsize=8.5, bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.2))
-    for yy, hh, c, lab in ((y0, y1 - y0, C[0], "смуга дроту"), (n0, n1 - n0, C[3], "смуга сопла")):
+    for yy, hh, c, lab in ((y0, y1 - y0, C[0], L("смуга дроту", "wire band")), (n0, n1 - n0, C[3], L("смуга сопла", "nozzle band"))):
         ax.add_patch(plt.Rectangle((xa + 2, yy), xb - xa - 4, hh, fill=False, ec=c, lw=1.1))
         ax.text(xa + 6, yy + hh - 5, lab, color=INK, va="bottom", **tag)
     for x in (sl, sr):
@@ -249,17 +263,17 @@ def fig_tracker_frame(out: Path, vid: str = "T02_15cm_003", t_s: float = 15.0) -
     ax.text(max(x_c, x_n) + 5, ym, r"$\lambda$", color=INK, va="center", **{**tag, "fontsize": 11})
     ax.text(x_c - 6, y0 - 4, r"$x_c$", color=INK, ha="right", va="bottom", **{**tag, "fontsize": 11})
     ax.text(x_n + 8, (n0 + n1) / 2, r"$x_n$", color=INK, va="center", **{**tag, "fontsize": 11})
-    ax.text(sl - 3, ya + 6, "щока", color=INK, ha="right", va="top", **tag)
-    ax.set_xlabel("x, пікс"); ax.set_ylabel("y, пікс"); ax.grid(False)
+    ax.text(sl - 3, ya + 6, L("щока", "flange"), color=INK, ha="right", va="top", **tag)
+    ax.set_xlabel(L("x, пікс", "x, px")); ax.set_ylabel(L("y, пікс", "y, px")); ax.grid(False)
     panel(ax, "а")
     # (б) background-subtracted band, row peaks, robust line
     ax = fig.add_subplot(gs[0, 1])
     ax.imshow(res, cmap="gray_r", extent=(0, res.shape[1], y1, y0), aspect="auto",
               vmax=np.percentile(res, 99.8))
-    ax.plot(peaks, ys, ".", ms=3, color=C[0], label="центр дроту в рядку")
-    ax.plot(a * yy + b, yy, color=C[1], lw=1.4, label="робастна пряма")
+    ax.plot(peaks, ys, ".", ms=3, color=C[0], label=L("центр дроту в рядку", "wire centre in a row"))
+    ax.plot(a * yy + b, yy, color=C[1], lw=1.4, label=L("робастна пряма", "robust line"))
     ax.set_xlim(r["wire_x"] - 15, r["wire_x"] + 15)
-    ax.set_xlabel("x, пікс"); ax.set_ylabel("y, пікс"); ax.grid(False)
+    ax.set_xlabel(L("x, пікс", "x, px")); ax.set_ylabel(L("y, пікс", "y, px")); ax.grid(False)
     ax.legend(loc="lower left", fontsize=8.5, frameon=True, framealpha=0.9, edgecolor="none")
     panel(ax, "б")
     # (в) one row: intensity profile and sub-pixel peak
@@ -271,14 +285,15 @@ def fig_tracker_frame(out: Path, vid: str = "T02_15cm_003", t_s: float = 15.0) -
     xp = peaks[row]
     m = (xs > xp - 14) & (xs < xp + 14)
     ax.plot(xs[m], res[row, x_lo:x_hi][m], color=GRID, lw=0, marker="o", ms=3.5, mfc=INK2, mec="none",
-            label="залишок після віднімання фону")
-    ax.plot(xs[m], prof[m], color=C[0], drawstyle="steps-mid", label="згладжений профіль рядка")
-    ax.axvline(xs[i], color=INK2, lw=0.8, ls=":", label=f"найяскравіший піксель ({xs[i]})")
+            label=L("залишок після віднімання фону", "residual after background subtraction"))
+    ax.plot(xs[m], prof[m], color=C[0], drawstyle="steps-mid", label=L("згладжений профіль рядка", "smoothed row profile"))
+    ax.axvline(xs[i], color=INK2, lw=0.8, ls=":", label=L("найяскравіший піксель", "brightest pixel") + f" ({xs[i]})")
     ax.axvline(xp, color=C[1], lw=1.4,
-               label=f"субпіксельний центр ({xp:.2f})".replace(".", ","))
-    ax.axhline(prof[i] / 2, color=C[2], lw=0.8, ls="--", label="половина максимуму")
-    ax.set_xlabel(f"x, пікс (1 пікс = {k * 1000:.0f} мкм, діаметр дроту {0.2 / k:.1f} пікс)".replace(".", ","))
-    ax.set_ylabel("інтенсивність, рівні сірого")
+               label=L("субпіксельний центр", "sub-pixel centre") + num(f" ({xp:.2f})"))
+    ax.axhline(prof[i] / 2, color=C[2], lw=0.8, ls="--", label=L("половина максимуму", "half maximum"))
+    ax.set_xlabel(num(L(f"x, пікс (1 пікс = {k * 1000:.0f} мкм, діаметр дроту {0.2 / k:.1f} пікс)",
+                        f"x, px (1 px = {k * 1000:.0f} µm, wire diameter {0.2 / k:.1f} px)")))
+    ax.set_ylabel(L("інтенсивність, рівні сірого", "intensity, grey levels"))
     ax.legend(loc="upper left", fontsize=8.5)
     panel(ax, "в")
     return finish(fig, out, "th_tracker_frame")
@@ -436,14 +451,14 @@ def fig_lag_along_slot(out: Path) -> Path:
         ax.axhspan(-LAG_TOL_MM, LAG_TOL_MM, color=INK2, alpha=0.07, lw=0)
         for _, r in sysd[sysd.winding_layer_no == j + 1].iterrows():
             ax.axvline(r.pos_norm_mean * slot_mm, color=DEFECT, lw=0.9, ls="--")
-            txt = "систематичний\n(3 записи)" if r.systematic else "1 запис"
+            txt = L("систематичний\n(3 записи)", "recurring\n(3 recordings)") if r.systematic else L("1 запис", "1 recording")
             ax.text(r.pos_norm_mean * slot_mm - 0.15, -2.05, txt, ha="right", va="bottom", fontsize=8.5,
                     color=DEFECT)
         ax.set_xlim(0, slot_mm)
-        ax.text(0.02, 0.97, f"{j + 1}-й робочий шар", transform=ax.transAxes, va="top", fontsize=9.5, color=INK2)
+        ax.text(0.02, 0.97, L(f"{j + 1}-й робочий шар", ("first", "second")[j] + " working layer"), transform=ax.transAxes, va="top", fontsize=9.5, color=INK2)
         panel(ax, "аб"[j])
-    fig.supxlabel("положення дроту в пазу від лівої щоки, мм", fontsize=11, y=-0.04)
-    axs[0].set_ylabel(r"$\Delta\lambda$, мм")
+    fig.supxlabel(L("положення дроту в пазу від лівої щоки, мм", "wire position in the slot from the left flange, mm"), fontsize=11, y=-0.04)
+    axs[0].set_ylabel(L(r"$\Delta\lambda$, мм", r"$\Delta\lambda$, mm"))
     axs[0].set_ylim(-2.2, 0.8)
     axs[1].legend(loc="lower left")
     return finish(fig, out, "th_lag_along_slot")
@@ -516,7 +531,10 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "outputs" / "thesis_figures")
     ap.add_argument("--copy-to", type=Path, help="also copy the PNGs here (e.g. the thesis figures/ folder)")
     ap.add_argument("--only", nargs="*", help="function names to run, e.g. fig_scale")
+    ap.add_argument("--lang", choices=["uk", "en"], default="uk", help="en: English labels, files <name>_en.png")
     a = ap.parse_args()
+    global LANG
+    LANG = a.lang
     a.out.mkdir(parents=True, exist_ok=True)
     made = [f(a.out) for f in FIGURES if not a.only or f.__name__ in a.only]
     if a.copy_to:
