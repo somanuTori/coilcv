@@ -7,7 +7,8 @@ Classes
 
 Sources
   lab        the three recordings of the experimental stage, coilcv per-frame tracks (results/experiments/*/wire_track_*.csv).
-             Split by video, so the test video is never seen: train T06_15cm_001, val T07_15cm_001, test T02_15cm_003.
+             The test video T02_15cm_003 is never seen. Default: train T06_15cm_001 + first 75 % of T07_15cm_001,
+             val the last 25 % of T07_15cm_001 (--train-videos / --val-tail change it).
   synthetic  videos from src/synthetic/winding_sim.py with exact ground truth: other k, blur, noise, glare, stalls.
 
 Each image is the ROI crop at native resolution (wire band + nozzle, at most 320 px wide), so the 2 px wire is not
@@ -42,11 +43,12 @@ WIRE_BOX_PX = 16          # contact point box: ~1.8 mm at k = 0.11 mm/px; above 
 CROP_W = 320              # max crop width; the decision input size of step 1
 ABOVE, BELOW = 60, 30     # px of context above the wire band and below the nozzle band
 
-LAB = [  # video_id, split  (video file and ROI come from results/experiments/setup.csv)
-    ("T06_15cm_001", "train"),
-    ("T07_15cm_001", "val"),
-    ("T02_15cm_003", "test"),
-]
+# Lab split (video file and ROI come from results/experiments/setup.csv). The test video is never seen.
+# Default: train T06 + the first 75 % of T07, val the last 25 % of T07 (time split), test T02.
+# Baseline of the first run: --train-videos T06_15cm_001 (then the whole T07 is val).
+LAB_VIDEOS = ["T06_15cm_001", "T07_15cm_001", "T02_15cm_003"]
+TEST_VIDEO = "T02_15cm_003"
+VAL_VIDEO = "T07_15cm_001"
 
 # synthetic runs: lab-like slot (55 turns of 0.2 mm), different k / optics; stalls give displacement defects
 SYNTH = [
@@ -207,18 +209,20 @@ def synth_items(name: str, kw: dict, every: int):
 
 # ------------------------------------------------------------------ main
 
-def write(items, split: str, rows: list) -> int:
+def write(items, split, rows: list) -> int:
+    """split: a name, or a function meta -> name (time split of one video)."""
     dropped = 0
     for it in items:
         if isinstance(it, int):
             dropped = it
             break
+        split_name = split(it.meta) if callable(split) else split
         stem = f"{it.meta['source']}_{it.meta['frame']:06d}"
         h, w = it.img.shape[:2]
-        cv2.imwrite(str(DS / "images" / split / f"{stem}.jpg"), it.img, [cv2.IMWRITE_JPEG_QUALITY, 95])
-        (DS / "labels" / split / f"{stem}.txt").write_text(
+        cv2.imwrite(str(DS / "images" / split_name / f"{stem}.jpg"), it.img, [cv2.IMWRITE_JPEG_QUALITY, 95])
+        (DS / "labels" / split_name / f"{stem}.txt").write_text(
             "\n".join(yolo_line(c, b, w, h) for c, *b in it.boxes) + "\n")
-        rows.append({"image": stem, "split": split, "w": w, "h": h, **it.meta})
+        rows.append({"image": stem, "split": split_name, "w": w, "h": h, **it.meta})
     return dropped
 
 
@@ -255,7 +259,11 @@ def main() -> None:
     ap.add_argument("--every", type=int, default=10, help="take every N-th frame (60 fps -> 6 images per second)")
     ap.add_argument("--videos", type=Path, default=ROOT / "data" / "raw_videos" / "experiments")
     ap.add_argument("--no-synthetic", action="store_true")
+    ap.add_argument("--train-videos", nargs="+", default=["T06_15cm_001", "T07_15cm_001"])
+    ap.add_argument("--val-tail", type=float, default=0.25,
+                    help=f"if {VAL_VIDEO} is also a train video: the last share of it (by time) goes to val")
     args = ap.parse_args()
+    assert TEST_VIDEO not in args.train_videos, "the test video must not be trained on"
 
     if DS.exists():
         shutil.rmtree(DS)
@@ -265,23 +273,32 @@ def main() -> None:
     RES.mkdir(parents=True, exist_ok=True)
 
     setup = pd.read_csv(ROOT / "results" / "experiments" / "setup.csv", dtype=str)
-    rows, summary = [], []
-    for vid, split in LAB:
-        n0 = len(rows)
-        dropped = write(lab_items(vid, setup, args.every, args.videos), split, rows)
-        summary.append({"source": vid, "kind": "lab", "split": split, "images": len(rows) - n0, "dropped": dropped})
-        print(f"{vid:16s} {split:5s} {len(rows) - n0:5d} images, {dropped} dropped")
+    rows, dropped = [], {}
+    for vid in LAB_VIDEOS:
+        if vid == TEST_VIDEO:
+            split = "test"
+        elif vid == VAL_VIDEO and vid in args.train_videos:
+            tr = pd.read_csv(ROOT / "results" / "experiments" / vid / f"wire_track_{vid}.csv", encoding="utf-8-sig")
+            t_val = tr.time_s.max() * (1 - args.val_tail)
+            split = lambda m, t_val=t_val: "val" if m["time_s"] >= t_val else "train"
+        elif vid in args.train_videos:
+            split = "train"
+        else:
+            split = "val"
+        dropped[vid] = write(lab_items(vid, setup, args.every, args.videos), split, rows)
+        print(f"{vid:16s} {sum(r['source'] == vid for r in rows):5d} images, {dropped[vid]} dropped")
     if not args.no_synthetic:
         for name, split, kw in SYNTH:
-            n0 = len(rows)
             write(synth_items(name, kw, args.every), split, rows)
-            summary.append({"source": name, "kind": "synthetic", "split": split, "images": len(rows) - n0, "dropped": 0})
-            print(f"{name:16s} {split:5s} {len(rows) - n0:5d} images")
+            print(f"{name:16s} {sum(r['source'] == name for r in rows):5d} images")
 
     frames = pd.DataFrame(rows)
     frames.to_csv(DS / "frames.csv", index=False)
-    summ = pd.DataFrame(summary)
-    summ["defect_images"] = [int(frames[frames.source == s].defect.sum()) for s in summ.source]
+    summ = (frames.groupby(["source", "split"], sort=False)
+            .agg(images=("image", "size"), defect_images=("defect", "sum"), t_from_s=("time_s", "min"),
+                 t_to_s=("time_s", "max")).reset_index())
+    summ.insert(1, "kind", ["lab" if s in LAB_VIDEOS else "synthetic" for s in summ.source])
+    summ["dropped"] = [dropped.get(s, 0) for s in summ.source]
     summ.to_csv(RES / "dataset_summary.csv", index=False)
     (DS / "dataset.yaml").write_text(
         f"path: {DS}\ntrain: images/train\nval: images/val\ntest: images/test\n"

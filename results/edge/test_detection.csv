@@ -1,9 +1,9 @@
 source,model,class,images,P,R,mAP50,mAP50_95
-T02_15cm_003,yolo26n,wire,240,0.476,0.329,0.303,0.104
-T02_15cm_003,yolo26n,nozzle,240,1.0,1.0,1.0,0.868
-T02_15cm_003,yolo11n,wire,240,0.196,0.212,0.126,0.04
-T02_15cm_003,yolo11n,nozzle,240,0.997,1.0,1.0,0.873
-syn_k115_test,yolo26n,wire,152,1.0,1.0,1.0,0.928
-syn_k115_test,yolo26n,nozzle,152,0.999,1.0,1.0,0.905
-syn_k115_test,yolo11n,wire,152,1.0,1.0,1.0,0.909
-syn_k115_test,yolo11n,nozzle,152,1.0,1.0,1.0,0.892
+T02_15cm_003,yolo26n,wire,240,0.186,0.625,0.145,0.05
+T02_15cm_003,yolo26n,nozzle,240,0.992,1.0,1.0,0.827
+T02_15cm_003,yolo11n,wire,240,0.647,0.55,0.567,0.15
+T02_15cm_003,yolo11n,nozzle,240,0.998,1.0,1.0,0.845
+syn_k115_test,yolo26n,wire,152,1.0,1.0,1.0,0.933
+syn_k115_test,yolo26n,nozzle,152,0.999,1.0,1.0,0.885
+syn_k115_test,yolo11n,wire,152,1.0,1.0,1.0,0.927
+syn_k115_test,yolo11n,nozzle,152,0.999,1.0,1.0,0.911

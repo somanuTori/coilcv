@@ -7,14 +7,14 @@ and syn_k115_test (synthetic, reference = exact ground truth; coilcv is run on i
 
 | source | model | class | images | P | R | mAP50 | mAP50_95 |
 |---|---|---|---|---|---|---|---|
-| T02_15cm_003 | yolo26n | wire | 240 | 0.476 | 0.329 | 0.303 | 0.104 |
-| T02_15cm_003 | yolo26n | nozzle | 240 | 1.0 | 1.0 | 1.0 | 0.868 |
-| T02_15cm_003 | yolo11n | wire | 240 | 0.196 | 0.212 | 0.126 | 0.04 |
-| T02_15cm_003 | yolo11n | nozzle | 240 | 0.997 | 1.0 | 1.0 | 0.873 |
-| syn_k115_test | yolo26n | wire | 152 | 1.0 | 1.0 | 1.0 | 0.928 |
-| syn_k115_test | yolo26n | nozzle | 152 | 0.999 | 1.0 | 1.0 | 0.905 |
-| syn_k115_test | yolo11n | wire | 152 | 1.0 | 1.0 | 1.0 | 0.909 |
-| syn_k115_test | yolo11n | nozzle | 152 | 1.0 | 1.0 | 1.0 | 0.892 |
+| T02_15cm_003 | yolo26n | wire | 240 | 0.186 | 0.625 | 0.145 | 0.05 |
+| T02_15cm_003 | yolo26n | nozzle | 240 | 0.992 | 1.0 | 1.0 | 0.827 |
+| T02_15cm_003 | yolo11n | wire | 240 | 0.647 | 0.55 | 0.567 | 0.15 |
+| T02_15cm_003 | yolo11n | nozzle | 240 | 0.998 | 1.0 | 1.0 | 0.845 |
+| syn_k115_test | yolo26n | wire | 152 | 1.0 | 1.0 | 1.0 | 0.933 |
+| syn_k115_test | yolo26n | nozzle | 152 | 0.999 | 1.0 | 1.0 | 0.885 |
+| syn_k115_test | yolo11n | wire | 152 | 1.0 | 1.0 | 1.0 | 0.927 |
+| syn_k115_test | yolo11n | nozzle | 152 | 0.999 | 1.0 | 1.0 | 0.911 |
 
 ## 2. Position error, every frame of the test videos
 
@@ -22,26 +22,44 @@ Nozzle: YOLO gives the tip, coilcv and the simulator a centre, so the constant o
 
 | video | method | reference | object | found_% | frames | median_px | p95_px | median_mm | p95_mm |
 |---|---|---|---|---|---|---|---|---|---|
-| T02_15cm_003 | yolo26n | coilcv | wire | 20.3 | 488 | 0.3 | 1.38 | 0.029 | 0.135 |
-| T02_15cm_003 | yolo26n | coilcv | nozzle | 100.0 | 2399 | 4.19 | 8.18 | 0.409 | 0.799 |
-| T02_15cm_003 | yolo11n | coilcv | wire | 71.6 | 1717 | 0.73 | 56.81 | 0.071 | 5.552 |
-| T02_15cm_003 | yolo11n | coilcv | nozzle | 100.0 | 2399 | 2.86 | 6.68 | 0.28 | 0.653 |
-| syn_k115_test | yolo26n | ground truth | wire | 100.0 | 1512 | 0.19 | 0.66 | 0.022 | 0.076 |
-| syn_k115_test | yolo26n | ground truth | nozzle | 100.0 | 1512 | 0.16 | 0.4 | 0.018 | 0.046 |
-| syn_k115_test | yolo11n | ground truth | wire | 100.0 | 1512 | 0.24 | 0.66 | 0.027 | 0.076 |
-| syn_k115_test | yolo11n | ground truth | nozzle | 100.0 | 1512 | 0.14 | 0.4 | 0.016 | 0.046 |
+| T02_15cm_003 | yolo26n | coilcv | wire | 65.2 | 1563 | 0.55 | 107.28 | 0.053 | 10.484 |
+| T02_15cm_003 | yolo26n | coilcv | nozzle | 100.0 | 2399 | 2.86 | 5.11 | 0.28 | 0.499 |
+| T02_15cm_003 | yolo26n+filter | coilcv | wire | 58.2 | 1396 | 0.49 | 107.37 | 0.048 | 10.493 |
+| T02_15cm_003 | yolo26n+filter | coilcv | nozzle | 100.0 | 2399 | 3.0 | 4.86 | 0.293 | 0.475 |
+| T02_15cm_003 | yolo11n | coilcv | wire | 95.3 | 2286 | 0.51 | 29.73 | 0.05 | 2.906 |
+| T02_15cm_003 | yolo11n | coilcv | nozzle | 100.0 | 2399 | 2.95 | 4.52 | 0.288 | 0.442 |
+| T02_15cm_003 | yolo11n+filter | coilcv | wire | 89.7 | 2151 | 0.5 | 29.69 | 0.049 | 2.902 |
+| T02_15cm_003 | yolo11n+filter | coilcv | nozzle | 100.0 | 2399 | 2.85 | 4.73 | 0.279 | 0.462 |
+| syn_k115_test | yolo26n | ground truth | wire | 100.0 | 1512 | 0.17 | 0.59 | 0.02 | 0.067 |
+| syn_k115_test | yolo26n | ground truth | nozzle | 100.0 | 1512 | 0.17 | 0.49 | 0.02 | 0.056 |
+| syn_k115_test | yolo26n+filter | ground truth | wire | 100.0 | 1512 | 0.17 | 0.59 | 0.02 | 0.067 |
+| syn_k115_test | yolo26n+filter | ground truth | nozzle | 100.0 | 1512 | 0.17 | 0.49 | 0.02 | 0.056 |
+| syn_k115_test | yolo11n | ground truth | wire | 100.0 | 1512 | 0.15 | 0.57 | 0.018 | 0.066 |
+| syn_k115_test | yolo11n | ground truth | nozzle | 100.0 | 1512 | 0.12 | 0.37 | 0.013 | 0.042 |
+| syn_k115_test | yolo11n+filter | ground truth | wire | 100.0 | 1512 | 0.15 | 0.57 | 0.018 | 0.066 |
+| syn_k115_test | yolo11n+filter | ground truth | nozzle | 100.0 | 1512 | 0.12 | 0.37 | 0.013 | 0.042 |
 | syn_k115_test | coilcv | ground truth | wire | 100.0 | 1512 | 0.11 | 0.24 | 0.012 | 0.028 |
 
 ## 3. Displacement defects (lag rule of coilcv: |lag - layer median| > 0.5 mm, events >= 0.3 s)
 
 | video | method | reference | events | reference_events | matched | false_events | list |
 |---|---|---|---|---|---|---|---|
-| T02_15cm_003 | yolo26n | coilcv | 0 | 1 | 0 | 0 |  |
-| T02_15cm_003 | yolo11n | coilcv | 4 | 1 | 1 | 3 | 17.0-17.6s (32px); 24.3-25.1s (37px); 26.1-26.9s (53px); 31.8-32.8s (112px) |
+| T02_15cm_003 | yolo26n | coilcv | 4 | 1 | 1 | 3 | 9.9-10.4s (108px); 10.8-12.8s (97px); 27.8-28.2s (67px); 28.6-32.9s (114px) |
+| T02_15cm_003 | yolo26n+filter | coilcv | 1 | 1 | 1 | 0 | 29.6-32.9s (114px) |
+| T02_15cm_003 | yolo11n | coilcv | 2 | 1 | 1 | 1 | 13.9-14.2s (64px); 31.6-32.9s (15px) |
+| T02_15cm_003 | yolo11n+filter | coilcv | 1 | 1 | 1 | 0 | 31.6-32.9s (15px) |
 | T02_15cm_003 | coilcv |  | 1 | 1 | 1 | 0 | 31.3-32.9s (16px) |
 | syn_k115_test | coilcv | ground truth | 1 | 1 | 1 | 0 | 6.6-7.6s (12px) |
-| syn_k115_test | yolo26n | ground truth | 1 | 1 | 1 | 0 | 6.6-7.7s (12px) |
-| syn_k115_test | yolo11n | ground truth | 1 | 1 | 1 | 0 | 6.6-7.6s (12px) |
+| syn_k115_test | yolo26n | ground truth | 1 | 1 | 1 | 0 | 6.6-7.6s (12px) |
+| syn_k115_test | yolo26n+filter | ground truth | 1 | 1 | 1 | 0 | 6.6-7.6s (12px) |
+| syn_k115_test | yolo11n | ground truth | 1 | 1 | 1 | 0 | 6.6-7.7s (12px) |
+| syn_k115_test | yolo11n+filter | ground truth | 1 | 1 | 1 | 0 | 6.6-7.7s (12px) |
 | syn_k115_test | ground truth |  | 1 | 1 | 1 | 0 | 6.0-12.5s |
 
 ![lag](test_lag.png)
+
+## Choice for the Pi
+
+**yolo11n+filter** on the lab test video: wire found in 89.7 % of frames, median error 0.049 mm
+against coilcv, defect events 1 (1 of 1 coilcv events matched,
+0 false): 31.6-32.9s (15px).

@@ -93,9 +93,9 @@ dlog: 1.0
 dgrad: 0.5
 dlam: 1.0
 nbs: 64
-hsv_h: 0.015
-hsv_s: 0.7
-hsv_v: 0.4
+hsv_h: 0.03
+hsv_s: 0.9
+hsv_v: 0.6
 degrees: 0.0
 translate: 0.1
 scale: 0.2

@@ -89,3 +89,13 @@ camera (Pi camera / USB) -> fixed ROI -> YOLO (NCNN) -> wire x, nozzle x -> lag,
 * Auto labels inherit tracker errors; the held-out video and the synthetic ground truth control this.
 * Ultralytics is AGPL-3.0: fine for this open repository; noted in the README.
 * Motor control: dry-run by default; a real speed change is enabled by an explicit flag only.
+
+## Status (2026-11-30)
+
+| step | result |
+|---|---|
+| 1 selection | all nano models fit the Pi 4 (est. 14-19 fps at 320, ~110 MB); yolo26n first by estimated speed, yolo11n as reference |
+| 2 dataset | 1924 images, auto labels from coilcv + synthetic; lab frames read in the coilcv orientation |
+| 3 training, baseline | train T06 only, default colour augmentation: on the unseen lab video T02 the wire is found in 20 % (yolo26n) / 72 % (yolo11n) of frames, the defect is missed (`results/edge/baseline_T06only/`) |
+| 3 training, final | train T06 + first 75 % of T07, stronger colour augmentation, val last 25 % of T07 + synthetic |
+| 4 evaluation | **yolo11n + plausibility filter**: wire in 90 % of T02 frames, median error 0.05 mm vs coilcv, the layer-2 defect found (31.6-32.9 s, coilcv 31.3-32.9 s), 0 false events; synthetic test equal to coilcv. yolo11n replaces yolo26n as the model for the Pi (both fit; yolo26n has large outliers on T02) |
