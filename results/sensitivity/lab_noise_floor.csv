@@ -1,0 +1,13 @@
+video,quantity,threshold_mm,p95_mm,p99_mm,max_mm
+T02_15cm_003,lag,0.5,0.306,0.434,0.487
+T02_15cm_003,linear,0.2,0.134,0.146,0.163
+T02_15cm_003,"lag, systematic defect peak",0.5,,,1.583
+T02_15cm_003,"linear, systematic defect peak",0.2,,,0.777
+T06_15cm_001,lag,0.5,0.21,0.277,0.366
+T06_15cm_001,linear,0.2,0.092,0.115,0.138
+T06_15cm_001,"lag, systematic defect peak",0.5,,,2.008
+T06_15cm_001,"linear, systematic defect peak",0.2,,,1.221
+T07_15cm_001,lag,0.5,0.322,0.423,0.569
+T07_15cm_001,linear,0.2,0.078,0.109,0.187
+T07_15cm_001,"lag, systematic defect peak",0.5,,,1.982
+T07_15cm_001,"linear, systematic defect peak",0.2,,,1.373

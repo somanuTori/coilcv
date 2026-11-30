@@ -101,6 +101,16 @@ How the code is organised, level by level: [docs/CODE_WALKTHROUGH.md](docs/CODE_
 * Wire tracker: position RMSE 4 µm at 2 px per wire and 1 µm at 10 px per wire. No false events. Blur and glare have little effect.
 * Thesis gap method: correct only at ≥ 10 px per wire. At 8 px it reports false defects; at ≤ 4 px it fails. This is where the "≥ 10 px per wire" target in the report comes from.
 
+### Threshold sensitivity
+
+The channel-A thresholds (`THRESHOLDS_MM` in `src/tracking/wire_tracker.py`) were chosen on T02_15cm_003, not tuned. `python scripts/threshold_sensitivity.py` re-applies the event rules to the saved tracks with other thresholds (no video processing) and to synthetic videos with a known stall. Results: [results/sensitivity/summary.md](results/sensitivity/summary.md).
+
+* The systematic defect near position 0.86 is found in all three lab recordings for lag 0.2–1.5 mm and linear 0.15–0.8 mm. Its peak is 1.6–2.0 mm of lag.
+* lag 0.5 mm is the lowest value with no extra events: in winding layers outside events the 99th percentile of |Δλ| is 0.28–0.43 mm. At 0.4 mm one extra event appears near a flange, at 0.3 mm seven.
+* linear 0.2 mm is above the largest deviation from the straight traverse outside events (0.14–0.19 mm). At 0.1 mm false events appear (also in 3 of 5 synthetic videos). The only event that depends on this threshold is T06 at position 0.30 (0.23 mm): it is found at 0.15–0.2 mm and gone from 0.3 mm.
+* jump and residual do not change the defects at all; they only produce tracking artifacts.
+* Synthetic videos (k = 0.05–0.13 mm/px): the stall is found in 5 of 5 for every lag 0.3–1.5 mm; no false defects for linear ≥ 0.15 mm.
+
 ## On the machine: YOLO on a Raspberry Pi
 
 coilcv analyses a recording after it was made, on a PC. To react **during** winding, a detector has to run on the
@@ -167,6 +177,7 @@ examples/demo/          demo video and setup table
 results/experiments/    author's results
 edge/                   YOLO detector for the Raspberry Pi: dataset, training, export, Pi runtime (edge/pi/)
 results/edge/           YOLO results: tables, weights, Pi benchmark and runtime logs
+results/sensitivity/    threshold sensitivity of the event rules (scripts/threshold_sensitivity.py)
 tests/                  pytest
 ```
 
