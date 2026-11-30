@@ -1,7 +1,7 @@
-# YOLO on Raspberry Pi 4: plan (branch `feature/yolo-edge`)
+# YOLO on Raspberry Pi: plan (branch `feature/yolo-edge`)
 
 Goal: show that the data collected by coilcv can train a compact detector that runs on the
-machine's controller board (Raspberry Pi 4 Model B, 4 GB), detects the wire and the nozzle,
+machine's controller board (Raspberry Pi Compute Module 4, 4 GB), detects the wire and the nozzle,
 turns their lag into a displacement-defect signal, shows it on screen, logs it and tells the
 motor control to slow down. Compared against the classical coilcv tracker.
 Thesis scope: 1-2 pages in chapter 4 + a short conclusion. The thesis version stays frozen at tag `v1.0-thesis`.
@@ -10,8 +10,9 @@ Thesis scope: 1-2 pages in chapter 4 + a short conclusion. The thesis version st
 
 | item | value |
 |---|---|
-| board | Raspberry Pi 4 Model B, 4 GB LPDDR4 (the same board drives the winding motors) |
-| CPU | 4x Cortex-A72 @ 1.5-1.8 GHz, ARMv8 NEON; no usable GPU/NPU for inference |
+| board | Raspberry Pi Compute Module 4 Rev 1.1, 4 GB LPDDR4 (the same board drives the winding motors). First planned as a Pi 4 Model B: same BCM2711 SoC, so the estimates of step 1 apply to both |
+| OS | Raspberry Pi OS (Debian 12 Bookworm) with a 32-bit armhf userland on a 64-bit kernel, as installed on the module |
+| CPU | 4x Cortex-A72 @ 1.5 GHz (CM4), ARMv8 NEON; no usable GPU/NPU for inference |
 | RAM budget for the model | <= 1 GB (OS, camera, motor control and the logger take the rest) |
 | CPU budget | <= 3 of 4 cores for inference; 1 core stays free for motor control |
 | needed rate | lag events last 1-4 s -> >= 10 fps on the ROI is enough to catch them; >= 25 fps is the goal (5 frames per revolution at 300 rpm, eq. (62)) |
@@ -99,3 +100,4 @@ camera (Pi camera / USB) -> fixed ROI -> YOLO (NCNN) -> wire x, nozzle x -> lag,
 | 3 training, baseline | train T06 only, default colour augmentation: on the unseen lab video T02 the wire is found in 20 % (yolo26n) / 72 % (yolo11n) of frames, the defect is missed (`results/edge/baseline_T06only/`) |
 | 3 training, final | train T06 + first 75 % of T07, stronger colour augmentation, val last 25 % of T07 + synthetic |
 | 4 evaluation | **yolo11n + plausibility filter**: wire in 90 % of T02 frames, median error 0.05 mm vs coilcv, the layer-2 defect found (31.6-32.9 s, coilcv 31.3-32.9 s), 0 false events; synthetic test equal to coilcv. yolo11n replaces yolo26n as the model for the Pi (both fit; yolo26n has large outliers on T02) |
+| 5 export + bench | NCNN export, same answers as PyTorch (wire dx <= 0.15 px). Measured on the CM4: yolo11n **6.1 fps** at 3 threads (7.0 fps at 4), RSS 143 MB, wire found in 95 % of the bench frames; yolo26n 6.6 / 7.7 fps, wire found in 60 %. The estimate of step 1 (17 fps) is ~3x too optimistic and the 10 fps minimum is not reached; RAM is far inside the budget, no throttling (54 C max). Likely causes: 32-bit userland (no AArch64 NEON kernels in NCNN) and the Pi 5 / Pi 4 ratio used for the estimate (`results/edge/bench_summary.md`) |

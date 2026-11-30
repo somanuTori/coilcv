@@ -6,7 +6,17 @@ the test frames in `bench_frames/` (60 ROI crops of the lab video T02_15cm_003, 
 
 ## 1. Prepare the Pi (once)
 
-Raspberry Pi OS **64-bit** (Bookworm). Check: `uname -m` must print `aarch64`.
+Tested on: Raspberry Pi **Compute Module 4** Rev 1.1, 4 GB (BCM2711, 4x Cortex-A72 1.5 GHz, the same SoC as the
+Raspberry Pi 4 Model B), Raspberry Pi OS Bookworm **32-bit userland (armhf)** on a 64-bit kernel.
+
+Check the userland with `dpkg --print-architecture`:
+* `arm64`: the PyPI wheels install as below.
+* `armhf` (32-bit, even if `uname -m` prints `aarch64`): pip takes the packages from piwheels, which need system
+  BLAS libraries: `sudo apt install libopenblas0 libblas3 libatlas3-base`. NCNN is slower on a 32-bit userland,
+  so the benchmark is a lower bound for this CPU.
+* If `apt` fails on an unreachable Raspbian mirror, download the `.deb` from `http://archive.raspbian.org/raspbian/`
+  (path = `apt-cache show <pkg>` `Filename:`), check it against the `SHA256:` of `apt-cache show`, `sudo dpkg -i`.
+
 Use a heatsink or a fan: without cooling the Pi 4 throttles under a long load and the numbers drop.
 
 ```bash
