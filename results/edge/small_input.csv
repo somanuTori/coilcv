@@ -1,0 +1,5 @@
+model,imgsz,area_vs_320,wire_found_%,nozzle_found_%,wire_err_median_mm,wire_err_p95_mm,events,matched,false_events,list
+yolo11n,320,1.0,89.7,100.0,0.049,2.902,1,1,0,31.6-32.9s (15px)
+yolo11n,256,0.64,84.6,100.0,0.064,0.222,1,1,0,31.6-32.9s (14px)
+yolo11n,224,0.49,89.0,93.7,0.064,0.145,1,1,0,31.4-32.9s (14px)
+yolo11n,192,0.36,97.3,0.0,0.086,2.837,0,0,0,

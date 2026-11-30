@@ -1,7 +1,7 @@
 """Wire / nozzle detector on NCNN: the only inference code that runs on the Raspberry Pi.
 
 Needs only ncnn, numpy and opencv (no torch, no ultralytics). Model folder = the NCNN export of
-edge/05_export_bench.py (model.ncnn.param + model.ncnn.bin, input in0 3x320x320 RGB 0..1, output out0
+edge/05_export_bench.py (model.ncnn.param + model.ncnn.bin + metadata.yaml, input in0 3xSxS RGB 0..1 with S = imgsz of the export, output out0
 6 x N: cx, cy, w, h in input pixels, then the scores of class 0 wire and class 1 nozzle).
 """
 from __future__ import annotations
@@ -25,9 +25,23 @@ class Box:
     conf: float
 
 
+def metadata_imgsz(path: Path) -> int | None:
+    """imgsz of an Ultralytics metadata.yaml (square export: '- 320'), without a yaml dependency."""
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return None
+    for i, l in enumerate(lines):
+        if l.startswith("imgsz:") and i + 1 < len(lines) and lines[i + 1].strip().startswith("- "):
+            return int(lines[i + 1].strip()[2:])
+    return None
+
+
 class Detector:
-    def __init__(self, model_dir: str | Path, imgsz: int = 320, threads: int = 3, conf: float = 0.25):
+    def __init__(self, model_dir: str | Path, imgsz: int | None = None, threads: int = 3, conf: float = 0.25):
         d = Path(model_dir)
+        if imgsz is None:                                  # input size of the export (metadata.yaml), else 320
+            imgsz = metadata_imgsz(d / "metadata.yaml") or 320
         self.net = ncnn.Net()
         self.net.opt.num_threads = threads
         self.net.opt.use_vulkan_compute = False

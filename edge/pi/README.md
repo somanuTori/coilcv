@@ -1,7 +1,7 @@
 # coilcv on the Raspberry Pi 4: benchmark
 
 What runs on the board: `ncnn_detector.py` (NCNN inference of the wire / nozzle detector) and `pi_bench.py`
-(speed, memory and accuracy check). The models are in `models/` (NCNN export of `edge/05_export_bench.py`),
+(speed, memory and accuracy check). The models are in `models/` (NCNN export of `edge/05_export_bench.py`, `*_256` / `*_224`: smaller input of `edge/05b_small_input.py`; the detector reads the input size from `metadata.yaml`),
 the test frames in `bench_frames/` (60 ROI crops of the lab video T02_15cm_003, never used for training).
 
 ## 1. Prepare the Pi (once)
