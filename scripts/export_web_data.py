@@ -265,6 +265,7 @@ def site_assets() -> dict[str, Path]:
     m.update({f"img/{p.name}": p for p in sorted(DAY.glob("*/wire_track_*.png"))})
     m.update({f"img/{p.name}": p for p in sorted((ROOT / "docs" / "figures" / "edge").glob("*_en.png"))})
     m["img/yolo_pi_screen.png"] = ROOT / "results" / "edge" / "runtime" / "demo_screen.png"
+    m["img/yolo_dataset.jpg"] = ROOT / "results" / "edge" / "dataset_contact_sheet.jpg"
     m.update({f"video/{p.name}": p for p in sorted((ROOT / "docs" / "media").glob("coilcv_demo.*"))})
     return m
 

@@ -62,6 +62,47 @@ t[t.winding_layer].plot(x="time_s", y="wire_x_mm")
 * **Fewer turns per layer than programmed, in one direction only.** `process_check` gives 53.5 (T02_003), 52.7 (T06) and 47.5 (T07) turns per layer against 55.5 in the program; these use the mean pitch of both layers (and for T07 the 139 rpm above). A count that does not depend on the pixel scale (time the guide moves across the layer × spindle speed) shows that the shortfall is in the layers wound right to left: 53.8, 48.1 and 47.7 turns, pitch 0.214–0.224 mm. The layers wound left to right give 55.8, 55.4 and 53.6 turns, pitch 0.199–0.205 mm, i.e. tight winding as programmed. Right to left the guide moves 7–10 % faster at the same spindle speed (in T02 the spindle peak is clear in both layers). The cause is in the motion program or the guide mechanics and cannot be found from the video. This does not by itself prove gaps between turns.
 * **Gap method not possible with these recordings.** The pixel scale is k = 0.098–0.116 mm/px, i.e. 1.7–2.0 px per wire. That is enough for tracking the wire, but the thesis gap method needs ≥ 10 px per wire, which means about ×5 more magnification.
 
+## YOLO dataset (thesis section 4.6)
+
+The detector that runs on the Raspberry Pi (`edge/`, results in `../edge/`) was trained on images built from these recordings and from synthetic videos. **Nobody labelled an image by hand**: the labels come from what coilcv already measured.
+
+![Dataset examples: lab recordings (top) and synthetic videos (bottom); red = wire box, cyan = nozzle box](../edge/dataset_contact_sheet.jpg)
+
+**Classes and labels** (`edge/02_make_dataset.py`)
+
+| class | box | where it comes from |
+|---|---|---|
+| `0 wire` | 16 × 16 px square (≈ 1.8 mm at k = 0.11 mm/px) | centred on the contact point of the wire with the coil: `wire_x_coil` of the coilcv track at the top of the wire band. The box centre is the measurement; lag = wire x − nozzle x, as in coilcv |
+| `1 nozzle` | extent of the brass pixels | yellow colour mask in HSV (H 15–40, S > 90, V > 90) below the wire band, the same colour rule coilcv uses for the nozzle. Self-check: on the first 20 frames the mask centre must agree with the coilcv nozzle track (4–11 px), otherwise the build stops (wrong video orientation) |
+
+**Images.** Every 10th frame (6 images per second at 60 fps). Each image is a crop at the native resolution of the video, at most 320 px wide, from 60 px above the wire band to 30 px below the nozzle band. The 2 px wire is therefore not downscaled. Frames where coilcv lost the wire or the nozzle, or the colour mask found no nozzle, are dropped (none were). Synthetic images use the exact ground truth of the simulator instead of the coilcv track.
+
+**Split.** The test recording T02_15cm_003 is never used for training. Lab images are split by time, not at random, so neighbouring frames do not end up in both train and val.
+
+| source | kind | split | images | with a lag defect | frames used |
+|---|---|---|---|---|---|
+| T06_15cm_001 | lab | train | 556 | 19 | whole video, 0–92.6 s |
+| T07_15cm_001 | lab | train | 276 | 1 | first 75 %, 0–45.9 s |
+| T07_15cm_001 | lab | val | 92 | 17 | last 25 %, 46.0–61.2 s |
+| T02_15cm_003 | lab | **test** | 240 | 8 | whole video |
+| syn_k050 / syn_k080 / syn_k110 | synthetic | train | 3 × 152 | 46 / 28 / 61 | k = 0.05 / 0.08 / 0.11 mm/px, different blur, noise, glare and stall |
+| syn_k100_val | synthetic | val | 152 | 22 | k = 0.10 mm/px |
+| syn_k115_test | synthetic | **test** | 152 | 40 | k = 0.115 mm/px |
+| **total** | | train / val / test | **1288 / 244 / 392** = 1924 | | |
+
+"With a lag defect": for lab images the coilcv lag flag (|Δλ| > 0.5 mm in a winding layer), for synthetic images a frame inside a simulated stall (per image in `frames.csv`). It is not a class; the detector only finds the wire and the nozzle, and the defect rule is applied to its output.
+
+**Why this split.** The first version was trained on T06 only (`../edge/baseline_T06only/`). On the unseen T02 it found the wire in only 20 % (YOLO26n) and 72 % (YOLO11n) of the frames; YOLO26n missed the defect and YOLO11n added 3 false events. The recordings differ in light, colour and scale. Adding the first 75 % of T07 and stronger colour augmentation fixed it.
+
+**Training** (`edge/03_train.py`, `../edge/training_summary.csv`). 320 × 320 input, 30 epochs, Apple M4 Pro (MPS), 6–7 min per model. Colour / brightness jitter stronger than the ultralytics default (hsv_h 0.03, hsv_s 0.9, hsv_v 0.6), left-right and up-down flips (the camera on the Pi may be mounted differently), no mosaic (it would break the wire-to-nozzle geometry of a frame). Validation mAP50 0.995 for both YOLO11n and YOLO26n. Test results: [`../edge/evaluation.md`](../edge/evaluation.md).
+
+**Rebuild.** The images are not in the repository (`data/processed/` is ignored). They need the raw videos and the full per-frame tracks (`wire_track_*.csv`, written by `coilcv.py assess`):
+
+```bash
+.venv-edge/bin/python edge/02_make_dataset.py              # -> data/processed/yolo_wire/, results/edge/dataset_summary.csv
+.venv-edge/bin/python edge/02_make_dataset.py --train-videos T06_15cm_001   # the T06-only baseline
+```
+
 ## Notes on the lab log
 
 * `spindle_rpm`: the original log gave 150 for T02_002 and T02_003. These are crops of the same 300 rpm video as T02_001, so the value is corrected to 300.
