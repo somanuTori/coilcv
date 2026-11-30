@@ -1,0 +1,13 @@
+board,model,threads,median_ms,p95_ms,fps,rss_MB,model_rss_MB,wire_found_%,wire_err_median_px,nozzle_err_median_px,temp_start_C,temp_end_C,throttled
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224,1,143.0,143.3,7.0,133.0,39.0,91.7,0.72,1.64,46.7,46.3,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224,2,92.3,92.6,10.8,133.0,29.0,91.7,0.72,1.64,47.2,47.7,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224,3,82.4,82.7,12.1,133.0,26.0,91.7,0.72,1.64,49.7,50.6,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224,4,73.1,73.6,13.7,133.0,26.0,91.7,0.72,1.64,50.6,51.6,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_256_int8,1,155.4,155.7,6.4,120.0,14.0,83.3,0.81,1.85,51.1,50.6,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_256_int8,2,99.9,100.7,10.0,121.0,14.0,83.3,0.81,1.85,49.2,51.1,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_256_int8,3,89.0,89.3,11.2,122.0,16.0,83.3,0.81,1.85,51.6,53.1,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_256_int8,4,77.6,78.2,12.9,122.0,16.0,83.3,0.81,1.85,52.6,54.5,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224_int8,1,120.0,120.2,8.3,117.0,11.0,83.3,0.63,0.98,52.6,51.6,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224_int8,2,78.9,79.9,12.7,118.0,11.0,83.3,0.63,0.98,52.1,52.6,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224_int8,3,70.2,70.5,14.3,118.0,9.0,83.3,0.63,0.98,53.1,53.6,throttled=0x0
+Raspberry Pi Compute Module 4 Rev 1.1,yolo11n_wire_224_int8,4,60.9,61.8,16.4,120.0,14.0,83.3,0.63,0.98,54.0,54.0,throttled=0x0

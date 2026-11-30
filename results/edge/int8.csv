@@ -1,0 +1,5 @@
+model,imgsz,precision,bin_MB,wire_found_%,nozzle_found_%,wire_err_median_mm,wire_err_p95_mm,events,matched,false_events,list
+yolo11n_wire_256,256,fp32,9.9,84.9,100.0,0.065,0.22,1,1,0,31.6-32.9s (14px)
+yolo11n_wire_256_int8,256,int8 (head fp32: 25),3.0,75.8,100.0,0.076,0.337,1,1,0,31.6-32.9s (14px)
+yolo11n_wire_224,224,fp32,9.9,88.7,94.3,0.064,0.146,1,1,0,31.4-32.9s (14px)
+yolo11n_wire_224_int8,224,int8 (head fp32: 25),3.0,73.0,0.3,0.054,0.176,0,0,0,

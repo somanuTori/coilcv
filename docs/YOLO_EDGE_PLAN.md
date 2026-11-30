@@ -27,6 +27,7 @@ edge/
   04_evaluate.py       mAP, wire centre error vs coilcv (px, mm), lag defect found vs coilcv events
   05_export_bench.py   export ONNX / NCNN (+ int8 option); latency on Mac CPU; pi_bench mode on the board
   05b_small_input.py   same model exported at a smaller input (256 / 224): accuracy on T02 + fps on the board
+  05c_int8.py          int8 quantisation (NCNN tools, mixed precision): accuracy on T02 + fps on the board
   06_pi_runtime.py     on the Pi: camera -> ROI -> YOLO -> lag -> screen overlay + CSV log + speed command
 results/edge/          tables + figures for the thesis
 ```
@@ -102,4 +103,5 @@ camera (Pi camera / USB) -> fixed ROI -> YOLO (NCNN) -> wire x, nozzle x -> lag,
 | 3 training, final | train T06 + first 75 % of T07, stronger colour augmentation, val last 25 % of T07 + synthetic |
 | 4 evaluation | **yolo11n + plausibility filter**: wire in 90 % of T02 frames, median error 0.05 mm vs coilcv, the layer-2 defect found (31.6-32.9 s, coilcv 31.3-32.9 s), 0 false events; synthetic test equal to coilcv. yolo11n replaces yolo26n as the model for the Pi (both fit; yolo26n has large outliers on T02) |
 | 5 export + bench | NCNN export, same answers as PyTorch (wire dx <= 0.15 px). Measured on the CM4: yolo11n **6.1 fps** at 3 threads (7.0 fps at 4), RSS 143 MB, wire found in 95 % of the bench frames; yolo26n 6.6 / 7.7 fps, wire found in 60 %. The estimate of step 1 (17 fps) is ~3x too optimistic and the 10 fps minimum is not reached; RAM is far inside the budget, no throttling (54 C max). Likely causes: 32-bit userland (no AArch64 NEON kernels in NCNN) and the Pi 5 / Pi 4 ratio used for the estimate (`results/edge/bench_summary.md`) |
-| 5b smaller input | same yolo11n (trained at 320), NCNN export at 256 / 224: on the CM4 9.4 / **12.1 fps** at 3 threads (10.3 / 13.6 at 4) vs 6.2 at 320; on T02 the defect is still found with 0 false events, wire in 85 / 89 % of frames, median error 0.064 mm. 192 loses the nozzle. **Input 224 is used on the Pi** (`edge/05b_small_input.py`, `results/edge/small_input.md`). int8 not done yet: needs the NCNN quantisation tools (ncnn2table / ncnn2int8) |
+| 5b smaller input | same yolo11n (trained at 320), NCNN export at 256 / 224: on the CM4 9.4 / **12.1 fps** at 3 threads (10.3 / 13.6 at 4) vs 6.2 at 320; on T02 the defect is still found with 0 false events, wire in 85 / 89 % of frames, median error 0.064 mm. 192 loses the nozzle. **Input 224 is used on the Pi** (`edge/05b_small_input.py`, `results/edge/small_input.md`). |
+| 5c int8 | ncnn2int8 with KL calibration (300 train images), Detect head in fp32: on the CM4 only ~1.2x faster than fp32 at the same input (224: 14.3 vs 12.1 fps at 3 threads; 256: 11.2 vs 9.4) and less accurate (wire found 73-76 % instead of 85-89 %, at 224 the nozzle is lost; fully int8 gives 3-8 false lag events). **Not used: the Pi keeps yolo11n, input 224, fp32** (`edge/05c_int8.py`, `results/edge/int8.md`) |
