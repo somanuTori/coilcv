@@ -148,6 +148,56 @@ def replay(vid: str = REPLAY_VID, fps_out: int = REPLAY_FPS) -> dict:
             "events": _records(pd.read_csv(DAY / vid / f"wire_events_{vid}.csv", encoding="utf-8-sig"))}
 
 
+EDGE = ROOT / "results" / "edge"
+EDGE_VID = "T02_15cm_003"
+
+
+def edge() -> dict:
+    """YOLO on the Raspberry Pi CM4 (thesis section 4.6), read from results/edge/. The variant table is assembled
+    the same way as the thesis table: accuracy and events on the test video T02, speed measured on the module."""
+    rd = lambda f: pd.read_csv(EDGE / f)  # noqa: E731
+    pos = rd("test_position.csv").query("video == @EDGE_VID and object == 'wire'").set_index("method")
+    ev = rd("test_events.csv").query("video == @EDGE_VID").set_index("method")
+    bench = rd("bench_pi.csv").query("threads == 3").set_index("model")
+    small = rd("small_input_pi.csv").set_index("imgsz")
+    q8 = rd("int8_pi.csv").set_index("model")
+
+    def ev_of(m: str) -> dict:
+        e = ev.loc[m]
+        return {"events": str(e.list), "false_events": int(e.false_events), "detected": bool(e.matched)}
+
+    rows = [{"variant": "coilcv tracker (reference)", "found_pct": 100.0, "diff_mm": None, "fps_cm4": None, **ev_of("coilcv")}]
+    for name, m, fps in [("YOLO26n, 320, filtered", "yolo26n+filter", bench.at["yolo26n_wire", "fps"]),
+                         ("YOLO11n, 320, no filter", "yolo11n", small.at[320, "fps_pi_3thr"]),
+                         ("YOLO11n, 320, filtered", "yolo11n+filter", small.at[320, "fps_pi_3thr"])]:
+        rows.append({"variant": name, "found_pct": pos.at[m, "found_%"], "diff_mm": pos.at[m, "median_mm"], "fps_cm4": fps, **ev_of(m)})
+    for name, r in [("YOLO11n, 256, filtered", small.loc[256]), ("YOLO11n, 224, filtered", q8.loc["yolo11n_wire_224"]),
+                    ("YOLO11n, 224, int8", q8.loc["yolo11n_wire_224_int8"])]:
+        rows.append({"variant": name, "found_pct": r["wire_found_%"], "diff_mm": r.wire_err_median_mm, "fps_cm4": r.fps_pi_3thr,
+                     "events": r.list if isinstance(r.list, str) else "missed", "false_events": int(r.false_events),
+                     "detected": bool(r.matched)})
+    run = EDGE / "runtime" / "demo_realtime"
+    summ = json.loads((run / "summary.json").read_text())
+    fr = pd.read_csv(run / "frames.csv")
+    ref = ev.at["coilcv", "list"].split("s")[0].split("-")
+    defect = fr.time_s[fr.status == "DEFECT"]
+    sel = rd("model_selection.csv")
+    return {
+        "board": "Raspberry Pi Compute Module 4 (4 GB, 4x Cortex-A72 1.5 GHz, 32-bit OS)",
+        "test_video": EDGE_VID, "chosen": "YOLO11n, 224, filtered",
+        "model_selection": _records(sel[["model", "params_M", "coco_mAP50_95", "GFLOPs_320", "fps_pi4_320", "ram_pi4_MB_320", "fits"]]),
+        "dataset": _records(rd("dataset_summary.csv")), "training": _records(rd("training_summary.csv")),
+        "variants": _records(pd.DataFrame(rows)),
+        "fps_vs_threads": _records(rd("bench_pi_small.csv")[["model", "threads", "fps", "rss_MB", "temp_end_C"]]),
+        "synthetic_test": _records(rd("test_position.csv").query("video != @EDGE_VID and object == 'wire'")[["method", "found_%", "median_mm"]]),
+        "runtime": {"summary": summ, "reference_event_s": [float(ref[0]), float(ref[1])],
+                    "defect_state_from_s": float(defect.min()) if len(defect) else None,
+                    "t": fr.time_s.round(2).tolist(), "dev_mm": [None if pd.isna(v) else round(float(v), 3) for v in fr.dev_mm],
+                    "status": fr.status.tolist(), "speed_factor": fr.speed_factor.round(3).tolist()},
+        "source": "results/edge/",
+    }
+
+
 # Measurement levels of Fig. 2 (docs/figures/fig2_program_levels_en.png). Function links get their line
 # numbers at export time, so they stay correct when the code moves.
 PIPELINE = [
@@ -213,6 +263,8 @@ def site_assets() -> dict[str, Path]:
     m["img/lab_stall_en.png"] = ROOT / "docs" / "figures" / "fig4a_lab_stall_en.png"
     m.update({f"img/{p.name}": p for p in sorted(SYN.glob("*_sweep.png"))})
     m.update({f"img/{p.name}": p for p in sorted(DAY.glob("*/wire_track_*.png"))})
+    m.update({f"img/{p.name}": p for p in sorted((ROOT / "docs" / "figures" / "edge").glob("*_en.png"))})
+    m["img/yolo_pi_screen.png"] = ROOT / "results" / "edge" / "runtime" / "demo_screen.png"
     m.update({f"video/{p.name}": p for p in sorted((ROOT / "docs" / "media").glob("coilcv_demo.*"))})
     return m
 
@@ -235,7 +287,7 @@ def main() -> None:
     m = meta()
     files = {"meta": m, "pipeline": pipeline(m["coilcv_commit"]), "targets": targets(), "camera_presets": cameras(), "parity": parity(),
              "system_params": system_params(), "tracker_sweep": tr, "profile_sweep": pr, "experiments": experiments(),
-             "replay_T02": replay()}
+             "replay_T02": replay(), "edge": edge()}
     for name, obj in files.items():
         p = a.out / f"{name}.json"
         p.write_text(json.dumps(_clean(obj), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

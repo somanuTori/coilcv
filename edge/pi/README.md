@@ -21,7 +21,7 @@ Use a heatsink or a fan: without cooling the Pi 4 throttles under a long load an
 
 ```bash
 sudo apt update && sudo apt install -y git python3-venv
-git clone -b feature/yolo-edge https://github.com/somanuTori/coilcv.git
+git clone https://github.com/somanuTori/coilcv.git
 cd coilcv
 python3 -m venv ~/coilcv-venv
 ~/coilcv-venv/bin/pip install -r edge/pi/requirements-pi.txt

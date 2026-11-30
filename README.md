@@ -86,6 +86,7 @@ The demo uses a synthetic winding video (`examples/demo/videos/synthetic_stall.m
 | Process check: spindle rpm from the per-revolution wobble spectrum, pitch, turns per layer | `src/analysis/process_check.py` | wire track |
 | Gap between turns, thesis eq. (10)–(47) (Sun et al. 2023) | `src/vision/gap_detection.py` | profile view, ≥ 10 px per wire |
 | System parameters, thesis eq. (48)–(67) | `src/utils/system_params.py` | slot width in px and mm |
+| Real-time defect detection on the machine's Raspberry Pi (YOLO11n) | `edge/`, `edge/pi/pi_runtime.py` | front view, trained model |
 | Synthetic winding videos and profiles with ground truth | `src/synthetic/` | — |
 
 Equation-to-code map: [docs/thesis_equation_map.md](docs/thesis_equation_map.md).
@@ -99,6 +100,43 @@ How the code is organised, level by level: [docs/CODE_WALKTHROUGH.md](docs/CODE_
 
 * Wire tracker: position RMSE 4 µm at 2 px per wire and 1 µm at 10 px per wire. No false events. Blur and glare have little effect.
 * Thesis gap method: correct only at ≥ 10 px per wire. At 8 px it reports false defects; at ≤ 4 px it fails. This is where the "≥ 10 px per wire" target in the report comes from.
+
+## On the machine: YOLO on a Raspberry Pi
+
+coilcv analyses a recording after it was made, on a PC. To react **during** winding, a detector has to run on the
+machine's own controller board. The `edge/` folder trains a compact YOLO detector on coilcv's own tracks and runs it on a
+**Raspberry Pi Compute Module 4** (4 GB, 4x Cortex-A72, 32-bit OS). The detector finds the wire and the nozzle and computes
+the lag. When the wire falls behind, the program halves the speed of the spindle and the traverse. Thesis, section 4.6.
+
+| step | script | result |
+|---|---|---|
+| 1. model choice (RAM <= 1 GB, 3 of 4 cores, >= 10 fps) | `edge/01_select_model.py` | only the n models fit; YOLO11n and YOLO26n tried ([table](results/edge/model_selection.md)) |
+| 2. dataset, labelled automatically from coilcv tracks | `edge/02_make_dataset.py` | 1924 ROI images: T06 + 75 % of T07 + synthetic for training; T02 kept for the test |
+| 3. training, 30 epochs, 320x320 | `edge/03_train.py` | weights in `results/edge/weights/` |
+| 4. test on T02 (never seen in training) | `edge/04_evaluate.py` | [evaluation](results/edge/evaluation.md) |
+| 5. NCNN export, speed on the CM4, smaller input, int8 | `edge/05_export_bench.py`, `05b_small_input.py`, `05c_int8.py` | [benchmark](results/edge/bench_summary.md), [input size](results/edge/small_input.md), [int8](results/edge/int8.md) |
+| 6. runtime on the Pi: camera -> YOLO -> lag -> screen, log, speed factor | `edge/pi/pi_runtime.py` | [Pi guide](edge/pi/README.md) |
+
+Result with **YOLO11n, input 224x224, fp32, 3 threads** (the variant used on the module):
+
+* **12.1 fps** on the CM4, 133 MB of RAM, no throttling (CPU <= 55 °C).
+* On the test recording T02, the wire is found in 89 % of the frames. The median difference from coilcv is 0.06 mm.
+  The systematic defect is detected and there are no false events. Isolated outliers (up to 2.9 mm at the 95th percentile)
+  are removed by the same plausibility filter as in the tracker.
+* Replayed in real time on the module: the event at 31.45–33.18 s, state DEFECT at 31.8 s, i.e. **0.5 s** after the
+  onset found by coilcv (31.3 s). The speed factor drops to 0.5 and returns to 1 at 36.4 s.
+* YOLO26n was rejected: it found the wire in only 58 % of the frames, with outliers up to 100 px. int8 is only 1.2x faster
+  and loses the nozzle at 224. Below 224 px the nozzle is lost too.
+
+![YOLO11n speed on the Compute Module 4](docs/figures/edge/th_yolo_pi_fps_en.png)
+![Real-time run on the Pi: lag deviation and speed factor](docs/figures/edge/th_yolo_pi_runtime_en.png)
+
+The detector does not replace the tracker. It is trained on coilcv's labels and is less accurate (0.018 vs 0.012 mm on
+synthetic data). Its job is to raise the defect signal on the board in real time. The speed factor is written to the log.
+It is sent to the motor control only when this is configured explicitly, and that link has not been tested. No camera
+was connected to the module: the runtime was checked on the replayed recording.
+
+Separate environment: `python -m venv .venv-edge && .venv-edge/bin/pip install -r requirements-edge.txt`.
 
 ## Other commands
 
@@ -126,7 +164,9 @@ src/utils/              system parameters, eq. (48)-(67)
 src/data/               lab log standardisation (author's data pipeline, docs/README_uk_pipeline.md)
 templates/              setup table template
 examples/demo/          demo video and setup table
-results/experiments/          author's results
+results/experiments/    author's results
+edge/                   YOLO detector for the Raspberry Pi: dataset, training, export, Pi runtime (edge/pi/)
+results/edge/           YOLO results: tables, weights, Pi benchmark and runtime logs
 tests/                  pytest
 ```
 

@@ -1,4 +1,4 @@
-# YOLO on Raspberry Pi: plan (branch `feature/yolo-edge`)
+# YOLO on Raspberry Pi: plan (developed on branch `feature/yolo-edge`, merged into master for v1.1-thesis)
 
 Goal: show that the data collected by coilcv can train a compact detector that runs on the
 machine's controller board (Raspberry Pi Compute Module 4, 4 GB), detects the wire and the nozzle,

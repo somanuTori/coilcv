@@ -1,4 +1,4 @@
-# YOLO / Raspberry Pi branch (feature/yolo-edge). Separate environment: .venv-edge
+# YOLO / Raspberry Pi part (edge/). Separate environment: .venv-edge
 #   python3.11 -m venv .venv-edge && .venv-edge/bin/pip install -r requirements-edge.txt
 numpy>=1.24
 pandas>=2.0
