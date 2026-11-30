@@ -58,14 +58,15 @@ t[t.winding_layer].plot(x="time_s", y="wire_x_mm")
 ## Main findings
 
 * **Systematic defect.** It appears in all 3 videos: winding layer 2 at 0.86 of the slot width, about 1.5 mm from the right flange. The wire stalls behind the guide for 3–4 s, with the lag deviating 16–18 px (≈ 1.9 mm). Because it recurs at the same place, the cause is in the process, not the camera.
-* **Spindle speed matches the program.** Video vs program: 300 vs 300 rpm, 150 vs 150 rpm, and 139 vs 150 rpm (T07).
-* **Pitch is larger than the wire diameter.** The video gives 52.7 (T06) and 47.5 (T07) turns per layer, against 55.5 in the program. The winding is not fully tight.
+* **Spindle speed matches the program.** Video vs program: 300 vs 300 rpm, 150 vs 150 rpm, and 139 vs 150 rpm (T07). The 139 for T07 is the median of two layers: 150 rpm in the second layer and 128 rpm in the first. The 128 rpm peak is not the spindle: the nozzle position oscillates at the same frequency (wire–nozzle coherence 0.72), which coil run-out cannot cause, and the guide is not slower in that layer. It is an oscillation of the guide. In the first layer of T06 the spindle peak is weak as well.
+* **Fewer turns per layer than programmed, in one direction only.** `process_check` gives 53.5 (T02_003), 52.7 (T06) and 47.5 (T07) turns per layer against 55.5 in the program; these use the mean pitch of both layers (and for T07 the 139 rpm above). A count that does not depend on the pixel scale (time the guide moves across the layer × spindle speed) shows that the shortfall is in the layers wound right to left: 53.8, 48.1 and 47.7 turns, pitch 0.214–0.224 mm. The layers wound left to right give 55.8, 55.4 and 53.6 turns, pitch 0.199–0.205 mm, i.e. tight winding as programmed. Right to left the guide moves 7–10 % faster at the same spindle speed (in T02 the spindle peak is clear in both layers). The cause is in the motion program or the guide mechanics and cannot be found from the video. This does not by itself prove gaps between turns.
 * **Gap method not possible with these recordings.** The pixel scale is k = 0.098–0.116 mm/px, i.e. 1.7–2.0 px per wire. That is enough for tracking the wire, but the thesis gap method needs ≥ 10 px per wire, which means about ×5 more magnification.
 
 ## Notes on the lab log
 
 * `spindle_rpm`: the original log gave 150 for T02_002 and T02_003. These are crops of the same 300 rpm video as T02_001, so the value is corrected to 300.
 * `layers_programmed = 3`, but 111 turns at 55.5 per layer is 2 full layers. The video shows 2 winding layers.
+* `wire_diameter_mm`: the raw Excel log has a column header "Wire size 0.9 mm". It is not used; d_D = 0.2 mm comes from `config/camera_config.yaml`. The video agrees: the left-to-right layers have a pitch of 0.199–0.205 mm.
 * T04, T05 and T08: the video files are missing.
 
 ## Reproducing these results (OpenCV version)
