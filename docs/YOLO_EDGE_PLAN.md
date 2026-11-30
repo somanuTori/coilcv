@@ -70,7 +70,7 @@ results/edge/          tables + figures for the thesis
   on the real board, with and without int8.
 * Final table: model | params | MB | RAM on Pi | FPS on Pi | mAP50 | wire error, mm | defect found.
 
-### Step 6. Pi runtime (`06_pi_runtime.py`)
+### Step 6. Pi runtime (`edge/pi/pi_runtime.py`, demo clip and check: `06_demo_clip.py`)
 ```
 camera (Pi camera / USB) -> fixed ROI -> YOLO (NCNN) -> wire x, nozzle x -> lag, lag deviation in layer
    -> screen: live frame with boxes, lag value, OK / DEFECT status
@@ -105,3 +105,4 @@ camera (Pi camera / USB) -> fixed ROI -> YOLO (NCNN) -> wire x, nozzle x -> lag,
 | 5 export + bench | NCNN export, same answers as PyTorch (wire dx <= 0.15 px). Measured on the CM4: yolo11n **6.1 fps** at 3 threads (7.0 fps at 4), RSS 143 MB, wire found in 95 % of the bench frames; yolo26n 6.6 / 7.7 fps, wire found in 60 %. The estimate of step 1 (17 fps) is ~3x too optimistic and the 10 fps minimum is not reached; RAM is far inside the budget, no throttling (54 C max). Likely causes: 32-bit userland (no AArch64 NEON kernels in NCNN) and the Pi 5 / Pi 4 ratio used for the estimate (`results/edge/bench_summary.md`) |
 | 5b smaller input | same yolo11n (trained at 320), NCNN export at 256 / 224: on the CM4 9.4 / **12.1 fps** at 3 threads (10.3 / 13.6 at 4) vs 6.2 at 320; on T02 the defect is still found with 0 false events, wire in 85 / 89 % of frames, median error 0.064 mm. 192 loses the nozzle. **Input 224 is used on the Pi** (`edge/05b_small_input.py`, `results/edge/small_input.md`). |
 | 5c int8 | ncnn2int8 with KL calibration (300 train images), Detect head in fp32: on the CM4 only ~1.2x faster than fp32 at the same input (224: 14.3 vs 12.1 fps at 3 threads; 256: 11.2 vs 9.4) and less accurate (wire found 73-76 % instead of 85-89 %, at 224 the nozzle is lost; fully int8 gives 3-8 false lag events). **Not used: the Pi keeps yolo11n, input 224, fp32** (`edge/05c_int8.py`, `results/edge/int8.md`) |
+| 6 runtime | `edge/pi/pi_runtime.py` on the CM4, T02 replayed in real time as a camera: **11.6 fps** processed (8.9 with the screen recorded), the layer-3 defect raised 0.5 s after the coilcv start (31.45-33.18 s vs 31.3-32.9 s), 0 false defects; speed factor 1.0 -> 0.5 -> back to 1.0 1.5 s after the defect, written by the file controller. Causal lag rule with a reversal guard (TURN): without it every nozzle reversal gave a false defect. Camera not tested (none connected) (`results/edge/runtime/`) |

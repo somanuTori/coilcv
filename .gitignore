@@ -33,3 +33,4 @@ thesis_pack.zip
 # local editor/agent config
 .claude/
 web_data/
+results/edge/runtime/*.mp4

@@ -1,0 +1,21 @@
+{
+ "model": "yolo11n_wire_224",
+ "imgsz": 224,
+ "threads": 3,
+ "k_mm_per_px": 0.097728744743031,
+ "roi": null,
+ "control": "dry-run",
+ "slow": 0.5,
+ "frames_processed": 356,
+ "wall_s": 40.1,
+ "processed_fps": 8.9,
+ "events": [
+  {
+   "t_start_s": 31.43,
+   "t_end_s": 32.68,
+   "duration_s": 1.25,
+   "max_dev_mm": 1.306,
+   "layer": 3
+  }
+ ]
+}
