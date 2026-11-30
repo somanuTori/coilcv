@@ -6,7 +6,8 @@ caption is in LaTeX). Same style as scripts/make_thesis_figures.py.
   th_yolo_pi_runtime.png  the runtime on the module (T02 replayed in real time): lag deviation of the Pi vs the
                           offline coilcv track, DEFECT frames, and the speed factor sent to the motors
 
-With --lang en the runtime figure for the English abstract (referat) is saved as th_yolo_pi_runtime_en.png.
+With --lang en both figures get English labels and an _en suffix (referat, README, project site:
+--copy-to docs/figures/edge).
 
 Run:  .venv-edge/bin/python edge/07_thesis_figures.py [--lang en] [--copy-to ../../../thesis/figures]
 """
@@ -72,16 +73,16 @@ def fig_fps(out: Path) -> Path:
     est = pd.read_csv(RES / "model_selection.csv").set_index("model").at["yolo11n", "fps_pi4_320"]
     fig, ax = plt.subplots(figsize=(WIDTH, 6.5 * CM))
     for c, (s, g) in zip(C, sorted(pi.groupby("imgsz"), key=lambda x: -x[0])):
-        ax.plot(g.threads, g.fps, "o-", color=c, label=f"вхід {s}$\\times${s}")
-    ax.plot([3], [est], "x", ms=9, mew=2, color=C[0], label="оцінка кроку вибору (320, 3 потоки)")
+        ax.plot(g.threads, g.fps, "o-", color=c, label=L(f"вхід {s}$\\times${s}", f"input {s}$\\times${s}"))
+    ax.plot([3], [est], "x", ms=9, mew=2, color=C[0], label=L("оцінка кроку вибору (320, 3 потоки)", "selection-step estimate (320, 3 threads)"))
     ax.axhline(10, color=DEFECT, lw=0.8, ls="--")
-    ax.text(4.1, 10, "мінімум\n10 кадр/с", color=DEFECT, fontsize=9, va="center")
+    ax.text(4.1, 10, L("мінімум\n10 кадр/с", "minimum\n10 fps"), color=DEFECT, fontsize=9, va="center")
     ax.set_xticks([1, 2, 3, 4])
     ax.set_xlim(0.8, 4.6)
     ax.set_ylim(0, 20)
     comma(ax)
-    ax.set_xlabel("кількість потоків NCNN")
-    ax.set_ylabel("кадр/с")
+    ax.set_xlabel(L("кількість потоків NCNN", "NCNN threads"))
+    ax.set_ylabel(L("кадр/с", "fps"))
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=9)
     return finish(fig, out, "th_yolo_pi_fps")
 
@@ -132,7 +133,7 @@ def main() -> None:
     global LANG
     LANG = a.lang
     OUT.mkdir(parents=True, exist_ok=True)
-    for p in ((fig_runtime(OUT),) if LANG == "en" else (fig_fps(OUT), fig_runtime(OUT))):
+    for p in (fig_fps(OUT), fig_runtime(OUT)):
         if a.copy_to:
             shutil.copy(p, a.copy_to / p.name)
 
