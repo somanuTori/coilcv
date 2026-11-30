@@ -1,5 +1,0 @@
-model,class,P,R,mAP50,mAP50_95
-yolo26n,wire,0.897,0.857,0.904,0.468
-yolo26n,nozzle,0.999,1.0,1.0,0.876
-yolo11n,wire,0.901,0.896,0.887,0.486
-yolo11n,nozzle,0.999,1.0,1.0,0.849
